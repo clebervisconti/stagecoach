@@ -1,0 +1,36 @@
+name: Bug report
+description: Something is broken or behaves differently than expected.
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the problem. Include error messages or logs (no secrets).
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Minimal steps to trigger the bug.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Runner, browser, OS, or app version, as relevant.
+      placeholder: e.g. lion-linux runner, Firefox 133, macOS 15, v1.4.2
+    validations:
+      required: false

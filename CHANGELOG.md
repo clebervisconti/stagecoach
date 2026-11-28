@@ -45,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Password reset email is not sent. An admin sets a temporary password.
 - Web production dependency `zod` is `^4.6.7` (resolved 4.6.7), the patched release for GHSA-mrhx-c7xc-m3w5. `eslint-plugin-react-hooks` and `zod-validation-error` resolve to that same copy. The app has no zod call sites. See ADR-080.
 
+### Docs
+
+- Issue and pull request templates, `CONTRIBUTING.md`, and a short README "Contributing" section that points to it. No CI workflow change.
+
 ### Session page and prepare
 
 - The open session page follows `/events`. It polls the session document every 12 seconds without overlapping refreshes, and it fetches artifacts when the session is ready or partial, or when an event says a step finished or the report should reload. 409 is not ready. 429 backs off using `Retry-After`. "Could not load this session." clears on the next successful refresh.
