@@ -128,6 +128,10 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 Copyright (c) 2026 Stage Coach contributors
 
+## Contributing
+
+Open an issue first, then a PR that references it. CI runs on GitHub-hosted runners (not LION) and must pass. Nothing is merged until Cleber says go. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full flow.
+
 ## Contact
 
 - **Issues**: https://github.com/clebervisconti/stagecoach/issues
@@ -136,3 +140,4 @@ Copyright (c) 2026 Stage Coach contributors
 ---
 
 Built with rigor, transparency, and respect for privacy.
+
