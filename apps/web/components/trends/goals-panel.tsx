@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocale } from "next-intl";
+import { readJsonResponse } from "@/lib/trends";
 
 type GoalRow = {
   id?: string;
@@ -55,8 +56,7 @@ export function GoalsPanel() {
 
   async function load() {
     const response = await fetch("/api/stagecoach/goals", { cache: "no-store" });
-    const body = (await response.json()) as { goals?: GoalRow[]; detail?: string };
-    if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : t.loadError);
+    const body = await readJsonResponse<{ goals?: GoalRow[] }>(response, t.loadError);
     setGoals(body.goals ?? []);
   }
 
@@ -64,8 +64,7 @@ export function GoalsPanel() {
     let active = true;
     void fetch("/api/stagecoach/goals", { cache: "no-store" })
       .then(async (response) => {
-        const body = (await response.json()) as { goals?: GoalRow[]; detail?: string };
-        if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : t.loadError);
+        const body = await readJsonResponse<{ goals?: GoalRow[] }>(response, t.loadError);
         if (active) setGoals(body.goals ?? []);
       })
       .catch((reason: Error) => {
@@ -96,8 +95,7 @@ export function GoalsPanel() {
           target,
         }),
       });
-      const body = await response.json();
-      if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : t.createError);
+      await readJsonResponse(response, t.createError);
       await load();
       formEl.reset();
     } catch (reason) {
@@ -111,7 +109,7 @@ export function GoalsPanel() {
     <section className="rounded-lg border p-4" data-testid="goals-panel">
       <h2 className="mb-1 text-sm font-semibold">{t.heading}</h2>
       <p className="mb-4 text-sm text-muted-foreground">{t.intro}</p>
-      <form onSubmit={(event) => void create(event)} className="mb-4 grid gap-3 sm:grid-cols-4">
+      <form onSubmit={(event) => void create(event)} aria-busy={busy} className="mb-4 grid gap-3 sm:grid-cols-4">
         <label className="text-sm font-medium">
           {t.kind}
           <select
@@ -165,7 +163,11 @@ export function GoalsPanel() {
           {t.add}
         </button>
       </form>
-      {error ? <p className="mb-2 text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="mb-2 text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
       <ul className="space-y-1 text-sm" data-testid="goals-list">
         {goals.length === 0 ? <li className="text-muted-foreground">{t.empty}</li> : null}
         {goals.map((goal) => (

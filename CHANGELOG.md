@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Trends clears an old error when a later filter loads, ignores a slow response for an older filter, and shows the translated load error for a non-JSON 502. The context filter lists all 7 session contexts. Goal and trend errors use `role="alert"`, and the goal form sets `aria-busy` while saving.
 - PDF export keeps polling with backoff for up to 2 minutes instead of 8 seconds, and reports an error only when the export fails. When it is still queued behind an analysis, the report page says to try again shortly.
 - Settings stays mounted when account usage cannot be loaded. Upload quotas treat the in-memory test stand-in as no stored media, and a database error still fails the request instead of allowing the upload.
 - An invite is spent by one conditional update (`used_at` still empty and not expired), so two overlapping requests cannot both use it.

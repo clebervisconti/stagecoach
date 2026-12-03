@@ -3,30 +3,42 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { GoalsPanel } from "@/components/trends/goals-panel";
-import { sparklinePath, trendsQuery, type TrendsPayload } from "@/lib/trends";
+import { CONTEXT_TYPES } from "@/lib/prep-form";
+import { readJsonResponse, sparklinePath, trendsQuery, type TrendsPayload } from "@/lib/trends";
 
 export default function TrendsPage() {
   const t = useTranslations("trends");
   const [data, setData] = useState<TrendsPayload | null>(null);
-  const [error, setError] = useState("");
+  // The error is keyed by the query that produced it, so changing a filter hides a
+  // stale error during render instead of clearing it synchronously in the effect.
+  const [failure, setFailure] = useState<{ url: string; message: string } | null>(null);
   const [context, setContext] = useState("");
   const [language, setLanguage] = useState("");
   const [metric, setMetric] = useState("");
 
+  const url = trendsQuery({
+    context: context || undefined,
+    language: language || undefined,
+    metric: metric || undefined,
+  });
+  const error = failure?.url === url ? failure.message : "";
+
   useEffect(() => {
-    const url = trendsQuery({
-      context: context || undefined,
-      language: language || undefined,
-      metric: metric || undefined,
-    });
+    let active = true;
     void fetch(url, { cache: "no-store" })
-      .then(async (response) => {
-        const body = (await response.json()) as TrendsPayload;
-        if (!response.ok) throw new Error(t("loadError"));
+      .then((response) => readJsonResponse<TrendsPayload>(response, t("loadError")))
+      .then((body) => {
+        if (!active) return;
         setData(body);
+        setFailure(null);
       })
-      .catch((reason: Error) => setError(reason.message));
-  }, [context, language, metric, t]);
+      .catch(() => {
+        if (active) setFailure({ url, message: t("loadError") });
+      });
+    return () => {
+      active = false;
+    };
+  }, [url, t]);
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8" data-testid="trends-page">
@@ -45,9 +57,11 @@ export default function TrendsPage() {
             data-testid="trends-context"
           >
             <option value="">{t("any")}</option>
-            <option value="exec_briefing">exec_briefing</option>
-            <option value="keynote">keynote</option>
-            <option value="sales_pitch">sales_pitch</option>
+            {CONTEXT_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
           </select>
         </label>
         <label className="text-sm font-medium">
@@ -77,7 +91,11 @@ export default function TrendsPage() {
         </label>
       </div>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
 
       {data ? (
         <div className="space-y-6">
