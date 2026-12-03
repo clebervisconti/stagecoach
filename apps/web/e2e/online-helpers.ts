@@ -341,7 +341,7 @@ export async function mockOnlineApi(
         contentType: "application/json",
         body: JSON.stringify({
           id: "user-1",
-          email: "cleber@example.invalid",
+          email: "owner@example.invalid",
           locale,
           timezone: "UTC",
           accessibility_profile: {},

@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Docs
 
 - Issue and pull request templates, `CONTRIBUTING.md`, and a short README "Contributing" section that points to it. No CI workflow change.
+- README documentation links point to files that exist (`docs/SPEC.md`, `docs/DECISIONS.md`, `services/api/README.md`) and the stack says Next.js 16. The e2e `/me` fixture uses `owner@example.invalid`.
 
 ### Session page and prepare
 
