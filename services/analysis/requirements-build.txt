@@ -1,0 +1,12 @@
+# Build tools for praat-parselmouth==0.4.5 on linux/arm64 (no aarch64 wheel).
+# The Dockerfile installs these, then parselmouth with --no-build-isolation,
+# so pip does not pull the sdist's unpinned `scikit-build` (1.0.0 dropped
+# skbuild.platform_specifics, which the 0.4.5 build needs). On amd64 pip
+# still picks the prebuilt wheel. numpy is left unpinned: requirements.txt
+# and its dependencies decide the final version.
+setuptools<75
+wheel
+scikit-build<0.19
+cmake<5
+ninja
+numpy
