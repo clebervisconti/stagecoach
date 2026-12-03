@@ -33,7 +33,7 @@ Stage Coach is a monorepo containing:
 
 ## Technology Stack
 
-- **Frontend**: Next.js 14 (App Router), TypeScript, React, Tailwind CSS, shadcn/ui
+- **Frontend**: Next.js 16 (App Router), TypeScript, React, Tailwind CSS, shadcn/ui
 - **API**: Python 3.11+, FastAPI, pydantic v2
 - **Workers**: Celery + Redis queue
 - **Database**: PostgreSQL 16 with SQLAlchemy 2
@@ -97,9 +97,9 @@ Before pushing, run `python3 scripts/scan_public_tree.py`. That script reads tra
 
 ## Documentation
 
-- **Setup**: See [docs/SETUP.md](docs/SETUP.md) for detailed installation instructions
-- **Architecture**: See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design
-- **API**: See [docs/API.md](docs/API.md) or http://localhost:8000/docs for API reference
+- **Setup**: See [Development Setup](#development-setup) for installation instructions
+- **Architecture**: See [docs/SPEC.md](docs/SPEC.md) for system design and [docs/DECISIONS.md](docs/DECISIONS.md) for the ADRs
+- **API**: See [services/api/README.md](services/api/README.md) or http://localhost:8000/docs for API reference
 - **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines, and [Public repository](#public-repository) for what must not be committed
 - **Privacy**: See [docs/PRIVACY.md](docs/PRIVACY.md) for data handling and compliance
 
