@@ -9,31 +9,36 @@ import { readJsonResponse, sparklinePath, trendsQuery, type TrendsPayload } from
 export default function TrendsPage() {
   const t = useTranslations("trends");
   const [data, setData] = useState<TrendsPayload | null>(null);
-  const [error, setError] = useState("");
+  // The error is keyed by the query that produced it, so changing a filter hides a
+  // stale error during render instead of clearing it synchronously in the effect.
+  const [failure, setFailure] = useState<{ url: string; message: string } | null>(null);
   const [context, setContext] = useState("");
   const [language, setLanguage] = useState("");
   const [metric, setMetric] = useState("");
 
+  const url = trendsQuery({
+    context: context || undefined,
+    language: language || undefined,
+    metric: metric || undefined,
+  });
+  const error = failure?.url === url ? failure.message : "";
+
   useEffect(() => {
-    const url = trendsQuery({
-      context: context || undefined,
-      language: language || undefined,
-      metric: metric || undefined,
-    });
     let active = true;
-    setError("");
     void fetch(url, { cache: "no-store" })
       .then((response) => readJsonResponse<TrendsPayload>(response, t("loadError")))
       .then((body) => {
-        if (active) setData(body);
+        if (!active) return;
+        setData(body);
+        setFailure(null);
       })
       .catch(() => {
-        if (active) setError(t("loadError"));
+        if (active) setFailure({ url, message: t("loadError") });
       });
     return () => {
       active = false;
     };
-  }, [context, language, metric, t]);
+  }, [url, t]);
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8" data-testid="trends-page">
