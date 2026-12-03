@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sign in with Apple is also on the invite form when Apple is configured, and it still creates an account only with a valid invite. A baked Apple key set is refused unless `ENV` or `ENVIRONMENT` is explicitly `development`, `test`, or `ci`. `deployment.environment=production` counts as production, including when `ENV` is unset. `docker-compose.prod.yml` sets `ENV=production` on the API.
 - The worker boots again on current GitHub runners. `kombu` is pinned to 5.6.2 so Celery can use the Redis 5 client, and `ctranslate2` is 4.6.3 so speech recognition imports on glibc 2.41.
 - Webinar uploads through Cloudflare no longer die on the proxy body cap and then claim the file is over 2 GB. An 819 MB recording is sent as 8 MiB chunks, a dropped chunk is retried, and Try again resumes the same upload. "File too large" is shown only when the file is over 2 GiB. A 413 or a dropped connection says the proxy or the connection rejected it. See ADR-085.
+- Goal progress comes from the newest finished analysis (`succeeded` or `partial`) in any of the user's sessions. A new upload, or a job that is still running or has failed, no longer turns every goal into `—`.
 
 ### Deploy
 
