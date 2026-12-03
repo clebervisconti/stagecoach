@@ -30,18 +30,18 @@ class GoalCreate(BaseModel):
     target: float
 
 
+FINISHED_JOB_STATUSES = ("succeeded", "partial")
+
+
 def _latest_job(db: Session, user_id: Any) -> AnalysisJob | None:
-    session = (
-        db.query(SessionModel)
-        .filter(SessionModel.user_id == user_id)
-        .order_by(SessionModel.created_at.desc())
-        .first()
-    )
-    if session is None:
-        return None
+    # Newest finished analysis, so a new upload or a running/failed job does not blank progress.
     return (
         db.query(AnalysisJob)
-        .filter(AnalysisJob.session_id == session.id)
+        .join(SessionModel, AnalysisJob.session_id == SessionModel.id)
+        .filter(
+            SessionModel.user_id == user_id,
+            AnalysisJob.status.in_(FINISHED_JOB_STATUSES),
+        )
         .order_by(AnalysisJob.created_at.desc())
         .first()
     )
