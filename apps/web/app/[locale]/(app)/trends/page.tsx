@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { GoalsPanel } from "@/components/trends/goals-panel";
-import { sparklinePath, trendsQuery, type TrendsPayload } from "@/lib/trends";
+import { CONTEXT_TYPES } from "@/lib/prep-form";
+import { readJsonResponse, sparklinePath, trendsQuery, type TrendsPayload } from "@/lib/trends";
 
 export default function TrendsPage() {
   const t = useTranslations("trends");
@@ -19,13 +20,19 @@ export default function TrendsPage() {
       language: language || undefined,
       metric: metric || undefined,
     });
+    let active = true;
+    setError("");
     void fetch(url, { cache: "no-store" })
-      .then(async (response) => {
-        const body = (await response.json()) as TrendsPayload;
-        if (!response.ok) throw new Error(t("loadError"));
-        setData(body);
+      .then((response) => readJsonResponse<TrendsPayload>(response, t("loadError")))
+      .then((body) => {
+        if (active) setData(body);
       })
-      .catch((reason: Error) => setError(reason.message));
+      .catch(() => {
+        if (active) setError(t("loadError"));
+      });
+    return () => {
+      active = false;
+    };
   }, [context, language, metric, t]);
 
   return (
@@ -45,9 +52,11 @@ export default function TrendsPage() {
             data-testid="trends-context"
           >
             <option value="">{t("any")}</option>
-            <option value="exec_briefing">exec_briefing</option>
-            <option value="keynote">keynote</option>
-            <option value="sales_pitch">sales_pitch</option>
+            {CONTEXT_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
           </select>
         </label>
         <label className="text-sm font-medium">
@@ -77,7 +86,11 @@ export default function TrendsPage() {
         </label>
       </div>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
 
       {data ? (
         <div className="space-y-6">
