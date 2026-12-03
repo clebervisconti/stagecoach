@@ -20,7 +20,7 @@ import { TranscriptTab } from "@/components/report/transcript-tab";
 import { TranscriptCorrection } from "@/components/report/transcript-correction";
 import { VoiceTab } from "@/components/report/voice-tab";
 import type { BodyPayload, SlidesPayload } from "@/lib/body-slides";
-import { exportFileUrl, exportStatusUrl, exportUrl } from "@/lib/pdf-export";
+import { exportFileUrl, exportStatusUrl, exportUrl, pollPdfExport } from "@/lib/pdf-export";
 import { formatTimestamp } from "@/lib/player";
 import { eventsUrl, parseProgressData, sessionConsentOff, type StageProgressEvent, type StepSnapshot } from "@/lib/progress";
 import { ProcessingTimeline } from "@/components/report/processing-timeline";
@@ -109,6 +109,7 @@ export default function SessionPage() {
   const [error, setError] = useState("");
   const [includeTranscript, setIncludeTranscript] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState("");
   const pollerRef = useRef<SessionRefresh | null>(null);
   const terminal = session?.status === "ready" || session?.status === "partial" || session?.status === "failed";
 
@@ -234,6 +235,7 @@ export default function SessionPage() {
   async function exportPdf() {
     setExporting(true);
     setError("");
+    setExportNotice("");
     try {
       const created = await fetch(exportUrl(params.id), {
         method: "POST",
@@ -242,18 +244,19 @@ export default function SessionPage() {
       });
       if (!created.ok) throw new Error(t("exportError"));
       const body = (await created.json()) as { id: string };
-      for (let i = 0; i < 20; i += 1) {
-        const statusResponse = await fetch(exportStatusUrl(body.id), { cache: "no-store" });
-        if (!statusResponse.ok) throw new Error(t("exportError"));
-        const status = (await statusResponse.json()) as { status: string };
-        if (status.status === "ready") {
-          window.location.assign(exportFileUrl(body.id));
-          return;
-        }
-        if (status.status === "failed") throw new Error(t("exportError"));
-        await new Promise((resolve) => window.setTimeout(resolve, 400));
+      const outcome = await pollPdfExport({
+        fetchStatus: async () => {
+          const statusResponse = await fetch(exportStatusUrl(body.id), { cache: "no-store" });
+          if (!statusResponse.ok) throw new Error(t("exportError"));
+          return (await statusResponse.json()) as { status: string };
+        },
+      });
+      if (outcome === "ready") {
+        window.location.assign(exportFileUrl(body.id));
+        return;
       }
-      throw new Error(t("exportError"));
+      if (outcome === "failed") throw new Error(t("exportError"));
+      setExportNotice(t("exportStillPreparing"));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : t("exportError"));
     } finally {
@@ -433,6 +436,11 @@ export default function SessionPage() {
       {error && (
         <div role="alert" className="rounded-md bg-destructive/10 p-4 text-destructive">
           {error}
+        </div>
+      )}
+      {exportNotice && (
+        <div role="status" data-testid="export-notice" className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
+          {exportNotice}
         </div>
       )}
 
