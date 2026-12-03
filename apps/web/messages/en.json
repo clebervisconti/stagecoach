@@ -506,6 +506,7 @@
     "includeTranscript": "Include transcript",
     "exportQueued": "Preparing PDF…",
     "exportError": "PDF export failed.",
+    "exportStillPreparing": "The PDF is still being prepared. Try exporting again in a minute.",
     "timeline": "Timeline",
     "timelineUnavailable": "No timeline yet for this session.",
     "timelineHelp": "Click a lane to focus it, then J/L jump markers in that lane. Hover a marker for a sprite preview. Click the strip to seek.",
