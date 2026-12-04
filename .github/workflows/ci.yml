@@ -378,12 +378,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Home paths and URL credentials
         run: python3 scripts/scan_public_tree.py
 
-      # Current tree only. gitleaks-action@v2 scans commits, including
-      # deletions in the pull request, and a full history scan is out of scope.
+      # Gitleaks scans both the current tree and the full git history
+      # (all refs), so a secret removed from the tree still fails the job.
       - name: Install gitleaks
         run: |
           set -euo pipefail
@@ -395,6 +397,9 @@ jobs:
 
       - name: Gitleaks on the current tree
         run: gitleaks detect --no-git --redact --config .gitleaks.toml --verbose --exit-code 1
+
+      - name: Gitleaks on the full history
+        run: gitleaks git . --redact=100 --no-banner --config .gitleaks.toml --exit-code 1 --log-opts="--all"
 
   compose-smoke:
     name: Docker Compose Smoke Test
