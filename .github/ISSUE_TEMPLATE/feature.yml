@@ -1,0 +1,36 @@
+name: Feature or user story
+description: A new capability, change in behaviour, or user story.
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Story or request
+      description: Who needs what, and why.
+      placeholder: As a <role>, I want <capability> so that <benefit>.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How we know it is done. Use Given/When/Then or a checklist. Markdown supported.
+      value: |
+        - [ ] Given <context>, when <action>, then <result>.
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Background, links, related issues, Paper frame for UI work.
+    validations:
+      required: false
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue deliberately does not cover.
+    validations:
+      required: false

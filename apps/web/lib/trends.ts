@@ -40,6 +40,22 @@ export function trendsQuery(filters: {
   return query ? `/api/stagecoach/trends?${query}` : "/api/stagecoach/trends";
 }
 
+// Reads a JSON body only after checking the status, so an HTML 502 page
+// surfaces `fallback` instead of a raw SyntaxError.
+export async function readJsonResponse<T>(response: Response, fallback: string): Promise<T> {
+  let body: unknown = null;
+  try {
+    body = JSON.parse(await response.text());
+  } catch {
+    if (response.ok) throw new Error(fallback);
+  }
+  if (!response.ok) {
+    const detail = (body as { detail?: unknown } | null)?.detail;
+    throw new Error(typeof detail === "string" ? detail : fallback);
+  }
+  return body as T;
+}
+
 export function sparklinePath(values: Array<number | null>, width = 120, height = 32): string {
   const nums = values.filter((value): value is number => typeof value === "number");
   if (nums.length === 0) return "";

@@ -37,6 +37,7 @@ services:
     environment:
       DATABASE_URL: postgresql://stagecoach:${POSTGRES_PASSWORD}@postgres:5432/stagecoach
       REDIS_URL: redis://redis:6379
+      ENV: production
       AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET is required}
       LLM_PROVIDER: ${LLM_PROVIDER:-local}
       LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-}
@@ -60,6 +61,7 @@ services:
         condition: service_healthy
     volumes:
       - media_data:/data/stagecoach
+      - ./packages:/packages:ro
     command: >
       sh -c "alembic upgrade head &&
              opentelemetry-instrument uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"

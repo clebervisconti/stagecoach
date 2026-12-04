@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { AnalysisReport, ReportInsight } from "@/lib/report-types";
+import { drillTitle } from "@/lib/overview";
 import { formatTimestamp } from "@/lib/player";
 import { evidenceById, isSessionWideEvidence } from "@/lib/report-view";
 import { CATEGORY_IDS } from "@/lib/report-types";
@@ -56,8 +57,8 @@ function InsightList({
             </p>
           )}
           {item.drill_ids.length > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("drill")}: {item.drill_ids.join(", ")}
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("drill")}: {item.drill_ids.map((id) => drillTitle(id)).join(", ")}
             </p>
           )}
           {item.evidence_ids.length > 0 && (
@@ -100,10 +101,12 @@ export function InsightsPanel({ report, onSeek }: InsightsPanelProps) {
   const opportunityIds = new Set(opportunities.slice(0, 3).map((item) => item.category_id));
   const shownStrengths = strengths.filter((item) => !opportunityIds.has(item.category_id));
 
+  const signal = useTranslations("signal");
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border bg-card p-6" aria-labelledby="opportunities-heading">
-        <h2 id="opportunities-heading" className="text-xl font-semibold">
+      <section className="cs-panel" aria-labelledby="opportunities-heading">
+        <p className="s-label">{signal("coachingLabel")}</p>
+        <h2 id="opportunities-heading" className="cs-panel-title">
           {t("opportunities")}
         </h2>
         <div className="mt-4">

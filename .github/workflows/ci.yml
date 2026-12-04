@@ -34,7 +34,18 @@ jobs:
       - name: Audit API dependencies
         run: |
           python -m pip install pip-audit
-          pip-audit -r services/api/requirements.txt -r services/api/requirements-otel.txt -r services/analysis/requirements-otel.txt
+          # CVE-2026-126360 on opentelemetry-api==1.45.1.
+          # requirements-otel.txt pins splunk-opentelemetry==2.13.1, and Splunk
+          # 2.13.3 still requires opentelemetry-api==1.45.1. 1.45.2 fixes
+          # quadratic traceparent parsing. Remove this ignore once Splunk
+          # allows 1.45.2. The flag is passed only through 2026-12-31.
+          # https://github.com/clebervisconti/stagecoach/issues/184
+          ignore=""
+          if [ "$(date -u +%Y%m%d)" -le 20261231 ]; then
+            ignore="--ignore-vuln CVE-2026-126360"
+          fi
+          # Unquoted so an empty value adds no argument.
+          pip-audit -r services/api/requirements.txt -r services/api/requirements-otel.txt -r services/analysis/requirements-otel.txt $ignore
 
   web-build:
     name: Web Type Check and Build
@@ -369,12 +380,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      
-      - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+      - name: Home paths and URL credentials
+        run: python3 scripts/scan_public_tree.py
+
+      # Gitleaks scans both the current tree and the full git history
+      # (all refs), so a secret removed from the tree still fails the job.
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          version=8.24.3
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz" \
+            | tar -xz -C /tmp gitleaks
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Gitleaks on the current tree
+        run: gitleaks detect --no-git --redact --config .gitleaks.toml --verbose --exit-code 1
+
+      - name: Gitleaks on the full history
+        run: gitleaks git . --redact=100 --no-banner --config .gitleaks.toml --exit-code 1 --log-opts="--all"
 
   compose-smoke:
     name: Docker Compose Smoke Test
@@ -431,7 +456,9 @@ jobs:
       
       - name: Start services (core + worker)
         run: docker compose --profile workers up -d --wait
-        timeout-minutes: 8
+        # Image export can use most of this window. The containers were healthy
+        # when an 8 minute limit fired during unpack.
+        timeout-minutes: 15
       
       - name: Run migrations
         run: |

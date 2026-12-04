@@ -21,13 +21,16 @@ from app.routers import (
     trends,
     goals,
     identity,
+    practice,
     layout,
     chunk_uploads,
     screens,
 )
 from app.database import engine
+from app.apple_oidc import refuse_static_jwks_in_production
 
 init_api_otel()
+refuse_static_jwks_in_production()
 
 app = FastAPI(
     title="Stage Coach API",
@@ -54,6 +57,7 @@ app.include_router(clarify.router, prefix="/api/v1", tags=["plans"])
 app.include_router(trends.router, prefix="/api/v1", tags=["trends"])
 app.include_router(goals.router, prefix="/api/v1", tags=["goals"])
 app.include_router(identity.router, prefix="/api/v1", tags=["auth"])
+app.include_router(practice.router, prefix="/api/v1", tags=["practice"])
 
 
 @app.get("/")

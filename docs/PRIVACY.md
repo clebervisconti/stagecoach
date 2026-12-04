@@ -68,7 +68,7 @@ List what is actually wired. Paid / unchosen vendors stay flagged.
 | Default LLM (LM Studio / Qwen on TIGER) | Prep and content JSON | Local OpenAI-compatible; `LOCAL_LLM_BASE_URL`; no key | Yes — 2026-10-16 |
 | Optional LLM (xAI/Grok, OpenAI, Anthropic, Gemini, custom) | User-selected | Off unless the user picks them; "leaves the machine" warning | User choice; still a processor. xAI key optional |
 | Email (verification, deletion confirmation) | Auth + compliance | Resend (D10, free tier) when `RESEND_API_KEY` is set; otherwise console. Password reset is an admin-set temporary password; the app does not email a reset link. | Yes — Resend |
-| Sign in with Apple | OIDC (D9, 2026-10-15) | Disabled until `APPLE_*` secrets exist | Yes — Apple (private relay possible) |
+| Sign in with Apple | OIDC (D9, 2026-10-15) | Off until the Apple settings exist. The button is hidden until then. | Yes — Apple (private relay possible) |
 | Error tracking | Sentry or none | `STAGECOACH_ERROR_TRACKING=none`. **No Sentry SDK** | Yes — SaaS / self-hosted / none |
 | Splunk Real User Monitoring (browser) | Page-load telemetry | Wired in the web app. Off while the token is empty. Session replay is not loaded | Yes — token inject at deploy, only after an explicit go |
 | Antivirus / deck scan | Upload safety | Local sandbox | — |

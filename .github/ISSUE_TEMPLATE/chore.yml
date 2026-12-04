@@ -1,0 +1,24 @@
+name: Chore or tech debt
+description: Maintenance, cleanup, dependency or tooling work with no user-facing change.
+labels: ["type:chore"]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What to change and why
+      description: The change, and the problem or cost it removes.
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk
+      description: What could break, and who or what is affected.
+    validations:
+      required: false
+  - type: textarea
+    id: approach
+    attributes:
+      label: Suggested approach
+    validations:
+      required: false

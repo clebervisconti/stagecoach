@@ -9,7 +9,7 @@ import { CategoryCards } from "@/components/report/category-cards";
 import { InsightsPanel } from "@/components/report/insights-panel";
 import { KeyMetrics } from "@/components/report/key-metrics";
 import { ReportPlayer } from "@/components/report/player";
-import { RadarChart } from "@/components/report/radar-chart";
+import { CategoryBars } from "@/components/report/category-bars";
 import { SummaryCard } from "@/components/report/summary-card";
 import { BodyTab } from "@/components/report/body-tab";
 import { ObjectivesTab, type CoachingPayload } from "@/components/report/objectives-tab";
@@ -17,9 +17,10 @@ import { SlidesTab } from "@/components/report/slides-tab";
 import { ScreenFlowTab } from "@/components/report/screen-flow-tab";
 import type { ScreenDocument } from "@/lib/screen-flow";
 import { TranscriptTab } from "@/components/report/transcript-tab";
+import { TranscriptCorrection } from "@/components/report/transcript-correction";
 import { VoiceTab } from "@/components/report/voice-tab";
 import type { BodyPayload, SlidesPayload } from "@/lib/body-slides";
-import { exportFileUrl, exportStatusUrl, exportUrl } from "@/lib/pdf-export";
+import { exportFileUrl, exportStatusUrl, exportUrl, pollPdfExport } from "@/lib/pdf-export";
 import { formatTimestamp } from "@/lib/player";
 import { eventsUrl, parseProgressData, sessionConsentOff, type StageProgressEvent, type StepSnapshot } from "@/lib/progress";
 import { ProcessingTimeline } from "@/components/report/processing-timeline";
@@ -36,7 +37,7 @@ import {
   type SessionLoadResult,
 } from "@/lib/session-refresh";
 import { Globe, Mic, Play, Users } from "lucide-react";
-import { goalRadarPoints, radarPoints, type GoalLike } from "@/lib/report-view";
+import { type GoalLike } from "@/lib/report-view";
 import { exportVtt, type TranscriptPayload } from "@/lib/transcript";
 import type { TimelinePayload } from "@/lib/timeline";
 import type { SeriesPayload } from "@/lib/voice-charts";
@@ -80,6 +81,7 @@ function isReport(value: unknown): value is AnalysisReport {
 
 export default function SessionPage() {
   const t = useTranslations("report");
+  const signal = useTranslations("signal");
   const tOnline = useTranslations("online");
   const locale = useLocale();
   const router = useRouter();
@@ -107,6 +109,7 @@ export default function SessionPage() {
   const [error, setError] = useState("");
   const [includeTranscript, setIncludeTranscript] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState("");
   const pollerRef = useRef<SessionRefresh | null>(null);
   const terminal = session?.status === "ready" || session?.status === "partial" || session?.status === "failed";
 
@@ -232,6 +235,7 @@ export default function SessionPage() {
   async function exportPdf() {
     setExporting(true);
     setError("");
+    setExportNotice("");
     try {
       const created = await fetch(exportUrl(params.id), {
         method: "POST",
@@ -240,18 +244,19 @@ export default function SessionPage() {
       });
       if (!created.ok) throw new Error(t("exportError"));
       const body = (await created.json()) as { id: string };
-      for (let i = 0; i < 20; i += 1) {
-        const statusResponse = await fetch(exportStatusUrl(body.id), { cache: "no-store" });
-        if (!statusResponse.ok) throw new Error(t("exportError"));
-        const status = (await statusResponse.json()) as { status: string };
-        if (status.status === "ready") {
-          window.location.assign(exportFileUrl(body.id));
-          return;
-        }
-        if (status.status === "failed") throw new Error(t("exportError"));
-        await new Promise((resolve) => window.setTimeout(resolve, 400));
+      const outcome = await pollPdfExport({
+        fetchStatus: async () => {
+          const statusResponse = await fetch(exportStatusUrl(body.id), { cache: "no-store" });
+          if (!statusResponse.ok) throw new Error(t("exportError"));
+          return (await statusResponse.json()) as { status: string };
+        },
+      });
+      if (outcome === "ready") {
+        window.location.assign(exportFileUrl(body.id));
+        return;
       }
-      throw new Error(t("exportError"));
+      if (outcome === "failed") throw new Error(t("exportError"));
+      setExportNotice(t("exportStillPreparing"));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : t("exportError"));
     } finally {
@@ -316,6 +321,25 @@ export default function SessionPage() {
     session?.status === "ready" ||
     session?.status === "partial";
 
+  if (error && !session) {
+    return (
+      <section className="cs-alert cs-alert-critical k-clear-ask" role="alert" data-testid="report-load-error">
+        <div className="cs-alert-body">
+          <h1 className="cs-alert-title">{signal("loadReportTitle")}</h1>
+          <p>{error || signal("loadReportBody")}</p>
+          <div className="k-row">
+            <button type="button" className="cs-button cs-button-primary" onClick={() => window.location.reload()}>
+              {signal("tryAgain")}
+            </button>
+            <button type="button" className="cs-button cs-button-ghost" onClick={() => router.push(sessionsPath)}>
+              {signal("backToSessions")}
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <div className="container mx-auto space-y-8 px-4 py-8">
       {session?.delivery_mode && session.delivery_mode !== "stage" && (showPrepare || session.status === "processing") && (
@@ -333,7 +357,7 @@ export default function SessionPage() {
           }}
         />
       )}
-      <div className="flex items-start justify-between gap-4">
+      <div className="k-page-head flex items-start justify-between gap-4">
         <div className="min-w-0">
           <button
             type="button"
@@ -354,7 +378,7 @@ export default function SessionPage() {
                 consentOff={consentOff}
               />
             )}
-            <p className="font-mono text-xs uppercase tracking-[0.08em]">
+            <p className="s-label">
               {sessionMeta(session?.created_at, locale, durationS, session?.language)}
               {slotLabel ? ` · ${t("slotVsActual")}: ${slotLabel}` : ""}
               {report?.overall.partial ? ` · ${t("partial")}` : ""}
@@ -412,6 +436,11 @@ export default function SessionPage() {
       {error && (
         <div role="alert" className="rounded-md bg-destructive/10 p-4 text-destructive">
           {error}
+        </div>
+      )}
+      {exportNotice && (
+        <div role="status" data-testid="export-notice" className="rounded-md bg-muted p-4 text-sm text-muted-foreground">
+          {exportNotice}
         </div>
       )}
 
@@ -487,12 +516,7 @@ export default function SessionPage() {
           )}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <SummaryCard report={report} />
-            <section className="rounded-lg border bg-card p-6">
-              <RadarChart
-                points={radarPoints(report)}
-                goalPoints={goalRadarPoints(radarPoints(report), goals)}
-              />
-            </section>
+            <CategoryBars report={report} goals={goals} />
           </div>
           <InsightsPanel report={report} onSeek={(time) => seekRef.current(time)} />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -516,7 +540,7 @@ export default function SessionPage() {
             }
           />
           <div>
-            <div role="tablist" aria-label={t("tabs")} className="mb-4 flex flex-wrap gap-2">
+            <div role="tablist" aria-label={t("tabs")} className="cs-tabs mb-4">
               {(session?.delivery_mode && session.delivery_mode !== "stage"
                 ? (["categories", "screen_flow", "transcript", "voice", "timeline", "objectives"] as const)
                 : (["categories", "transcript", "voice", "timeline", "body", "slides", "objectives"] as const)
@@ -527,9 +551,7 @@ export default function SessionPage() {
                   role="tab"
                   aria-selected={tab === id}
                   onClick={() => setTab(id)}
-                  className={`border-b-2 bg-transparent px-3 py-2 text-xs tracking-[0.08em] ${
-                    tab === id ? "border-current text-foreground" : "border-transparent text-muted-foreground"
-                  }`}
+                  className="cs-tab"
                 >
                   {id === "screen_flow"
                     ? tOnline("screenFlow.tab")
@@ -590,7 +612,10 @@ export default function SessionPage() {
               />
             )}
             {tab === "transcript" && (
-              <TranscriptTab payload={transcript} onSeek={(time) => seekRef.current(time)} />
+              <>
+                <TranscriptTab payload={transcript} onSeek={(time) => seekRef.current(time)} />
+                <TranscriptCorrection sessionId={params.id} />
+              </>
             )}
             {tab === "voice" && (
               <VoiceTab
@@ -710,7 +735,7 @@ function ModeBadge({
   const label = t(`modes.${mode}.title`);
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full border border-[color:var(--line-strong)] px-3 py-1 text-xs uppercase tracking-[0.08em] text-[color:var(--text-strong)]"
+      className="inline-flex items-center gap-2 rounded-full border border-[color:var(--sc-control-edge)] px-3 py-1 text-[13px] font-medium text-[color:var(--text-strong)]"
       aria-label={compact ? `Mode: ${label.toLowerCase()}` : `Mode: ${label.toLowerCase()}, ${half.toLowerCase()}`}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
