@@ -312,6 +312,15 @@ export function SignInForm() {
           {error}
         </p>
       ) : null}
+      <p className="text-sm">
+        <a
+          href={locale === "pt-BR" ? "/pt-BR/privacy" : "/privacy"}
+          className="underline"
+          data-testid="privacy-link"
+        >
+          {t.privacy}
+        </a>
+      </p>
     </div>
   );
 }
