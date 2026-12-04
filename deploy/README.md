@@ -79,7 +79,8 @@ on LION unless you pass `--profile lion-beat`.
 
 The API overlay command is production uvicorn (no `--reload`). The worker
 image is a multi-stage build: `g++` / `make` / `ninja` stay in the build
-stage so `praat-parselmouth` can compile on arm64. Torch is `2.4.1+cpu`
+stage so `praat-parselmouth` can compile on arm64, with build tools pinned
+in `services/analysis/requirements-build.txt`. Torch is `2.4.1+cpu`
 from the PyTorch CPU index on amd64 and `2.4.1` from PyPI on arm64.
 YuNet, Silero VAD, MediaPipe `.task` files, faster-whisper `small`, and
 NLTK `punkt` / `punkt_tab` are baked into `/models` at build time.

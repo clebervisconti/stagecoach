@@ -43,6 +43,10 @@ Install `requirements-torch.txt` (markers) or the arch-specific file
 
 The Dockerfile is multi-stage: `g++`, `make`, `ninja`, and
 `CMAKE_POLICY_VERSION_MINIMUM=3.5` are build-only (parselmouth on arm64).
+`praat-parselmouth==0.4.5` has no aarch64 wheel, and its sdist pulls an
+unpinned `scikit-build` that 1.0.0 broke. The build stage installs the pinned
+tools in `requirements-build.txt`, then parselmouth with
+`--no-build-isolation`, before `requirements.txt`. amd64 uses the wheel.
 YuNet, Silero VAD, MediaPipe landmarker `.task` files, faster-whisper
 `small`, and NLTK `punkt` / `punkt_tab` are hash-checked into `/models`
 at build time. Runtime download remains a fallback.

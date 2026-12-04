@@ -6,6 +6,9 @@
 #   arm64 → PyPI CPU wheels
 # CMAKE_POLICY_VERSION_MINIMUM=3.5 lets praat-parselmouth's old CMake configure
 # on Bookworm. g++ / make / ninja are required to build that wheel on arm64.
+# The sdist's build env would pull unpinned scikit-build (1.0.0 breaks 0.4.5),
+# so requirements-build.txt pins the tools and parselmouth is installed with
+# --no-build-isolation. amd64 still uses the prebuilt wheel.
 
 FROM mirror.gcr.io/library/python:3.11-slim-bookworm AS build
 
@@ -40,6 +43,11 @@ RUN if [ "$TARGETARCH" = "arm64" ]; then \
     else \
       pip install --no-cache-dir -r requirements-torch-amd64.txt; \
     fi
+
+# parselmouth before requirements.txt, which then sees the pin as satisfied.
+COPY requirements-build.txt ./
+RUN pip install --no-cache-dir -r requirements-build.txt && \
+    pip install --no-cache-dir --no-build-isolation praat-parselmouth==0.4.5
 
 COPY requirements.txt requirements-otel.txt requirements-alignment.txt ./
 RUN if [ "$TARGETARCH" = "arm64" ]; then \
