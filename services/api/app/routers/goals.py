@@ -12,7 +12,13 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database import get_db
-from app.goals_service import apply_progress, progress_label, validate_goal
+from app.goals_service import (
+    apply_progress,
+    goal_met,
+    progress_label,
+    progress_trail,
+    validate_goal,
+)
 from app.models.analysis_job import AnalysisJob
 from app.models.category_score import CategoryScore
 from app.models.metric_value import MetricValue
@@ -47,9 +53,29 @@ def _latest_job(db: Session, user_id: Any) -> AnalysisJob | None:
     )
 
 
-def _latest_value(db: Session, job: AnalysisJob | None, goal: Goal) -> float | None:
-    if job is None:
-        return None
+def _finished_jobs(db: Session, user_id: Any) -> list[AnalysisJob]:
+    """Finished analyses across the user's sessions, oldest first.
+
+    One job per session: the newest finished one, so a re-analysis does not
+    count the same rehearsal twice.
+    """
+    rows = (
+        db.query(AnalysisJob)
+        .join(SessionModel, AnalysisJob.session_id == SessionModel.id)
+        .filter(
+            SessionModel.user_id == user_id,
+            AnalysisJob.status.in_(FINISHED_JOB_STATUSES),
+        )
+        .order_by(AnalysisJob.created_at.asc())
+        .all()
+    )
+    newest_per_session: dict[Any, AnalysisJob] = {}
+    for row in rows:
+        newest_per_session[row.session_id] = row
+    return sorted(newest_per_session.values(), key=lambda row: row.created_at)
+
+
+def _job_value(db: Session, job: AnalysisJob, goal: Goal) -> float | None:
     if goal.metric_id:
         row = (
             db.query(MetricValue)
@@ -65,7 +91,28 @@ def _latest_value(db: Session, job: AnalysisJob | None, goal: Goal) -> float | N
     return None if row is None or row.score is None else float(row.score)
 
 
-def _serialize(goal: Goal, latest: float | None) -> dict[str, Any]:
+def _history(db: Session, jobs: list[AnalysisJob], goal: Goal) -> list[dict[str, Any]]:
+    """Goal value per finished rehearsal, oldest first. Sessions without the value are skipped."""
+    points: list[dict[str, Any]] = []
+    for job in jobs:
+        value = _job_value(db, job, goal)
+        if value is None:
+            continue
+        points.append(
+            {
+                "session_id": str(job.session_id),
+                "job_id": str(job.id),
+                "created_at": job.created_at.isoformat() if job.created_at else None,
+                "value": float(value),
+                "met": goal_met(float(value), goal.comparator, float(goal.target)),
+            }
+        )
+    return points
+
+
+def _serialize(
+    goal: Goal, latest: float | None, history: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
     payload = apply_progress(
         {
             "id": str(goal.id),
@@ -79,6 +126,8 @@ def _serialize(goal: Goal, latest: float | None) -> dict[str, Any]:
         latest,
     )
     payload["label"] = progress_label(payload)
+    payload["history"] = list(history or [])
+    payload["trail"] = progress_trail(payload, payload["history"])
     return payload
 
 
@@ -107,7 +156,7 @@ def list_goals(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict[str, Any]:
-    job = _latest_job(db, current_user.id)
+    jobs = _finished_jobs(db, current_user.id)
     rows = (
         db.query(Goal)
         .filter(Goal.user_id == current_user.id)
@@ -116,8 +165,10 @@ def list_goals(
     )
     goals = []
     for row in rows:
-        latest = _latest_value(db, job, row)
-        payload = _serialize(row, latest)
+        history = _history(db, jobs, row)
+        # Latest value stays the newest finished analysis that measured this goal.
+        latest = history[-1]["value"] if history else None
+        payload = _serialize(row, latest, history)
         if payload.get("achieved_at") and row.achieved_at is None:
             raw = payload["achieved_at"]
             parsed = datetime.fromisoformat(raw) if isinstance(raw, str) else raw
