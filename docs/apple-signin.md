@@ -30,3 +30,20 @@ The API builds the authorize URL with `response_type=code`, `code_challenge_meth
 ## Local / CI
 
 Leave the Apple variables unset. The sign-in page hides the button until all four settings exist. It does not describe the missing settings. Unit tests mint an RSA key, build a JWKS, and sign a fake ID token — no egress to `appleid.apple.com`. A new Apple account also needs an invite (ADR-093). Linking an existing account does not.
+
+## Admin on Sign in with Apple
+
+Set `ADMIN_EMAILS` (comma-separated) in the deploy environment. When a verified
+Apple sign-in resolves to an account whose email is listed, that account's stored
+role becomes `admin`. A listed email with no account yet is created as `admin`
+without an invite. Other new Apple accounts still need an invite.
+
+If the person chooses Hide My Email, Apple returns a private-relay address. List
+their Apple subject id in `ADMIN_APPLE_SUBS` instead.
+
+The grant only promotes. Removing an address from the list does not demote the
+account; change roles at `/admin/users`. Email-and-password login does not apply
+the list. Keep the values out of git.
+
+`APPLE_DOMAIN_ASSOCIATION` on the web service serves
+`/.well-known/apple-developer-domain-association.txt` for Apple's domain check.

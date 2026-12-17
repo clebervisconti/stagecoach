@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ADMIN_EMAILS` (and optional `ADMIN_APPLE_SUBS`) promotes a listed account to admin on a verified Sign in with Apple login, and creates a listed admin that has no account yet. The production and LION compose files now pass the Apple settings, the admin list, and `APPLE_DOMAIN_ASSOCIATION` (served at `/.well-known/apple-developer-domain-association.txt`).
 - Public registration is invite-only (ADR-093). An administrator still creates accounts, and can issue a single-use invite. Sign in with Apple links an existing account, and creates a new one only with that invite. The sign-in page shows the Apple button only when the server has the Apple settings.
 - Auth pages name the product, use one heading per mode, and keep the verification token on its own step. Shared button, input, select, and field components cover auth, the session list, and the upload actions. Branded not-found, error, and loading pages, per-page titles, a favicon, a share image, and `noindex` on every page. `docs/PRIVACY.md` is published at `/privacy`.
 - Practice drills, a weekly plan, rehearsal series, transcript correction, and PPTX deck review. Account usage is capped at 2 GB, one running analysis, and 180 minutes a month unless the quota environment variables say otherwise. `GET /api/v1/account/readiness` lists launch gates and does not open self-serve. Migration `015_practice_loop`. Online delivery scores are unchanged. See ADR-092.
