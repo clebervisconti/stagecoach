@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocale } from "next-intl";
+import { goalSparkline, goalTargetY } from "@/lib/goals-progress";
 import { readJsonResponse } from "@/lib/trends";
 
 type GoalRow = {
@@ -13,12 +14,15 @@ type GoalRow = {
   latest_value?: number | null;
   achieved_at?: string | null;
   label?: string;
+  trail?: string;
+  history?: Array<{ session_id: string; value: number; met: boolean }>;
 };
 
 const COPY = {
   en: {
     heading: "Goals",
-    intro: "Set a metric or category target (for example filler sounds < 3/min). Progress uses the latest session.",
+    intro:
+      "Set a metric or category target (for example filler sounds < 3/min). Progress uses the latest session.",
     kind: "Target kind",
     metric: "Metric",
     category: "Category",
@@ -32,7 +36,8 @@ const COPY = {
   },
   "pt-BR": {
     heading: "Metas",
-    intro: "Defina uma meta de métrica ou categoria (por exemplo fillers < 3/min). O progresso usa a sessão mais recente.",
+    intro:
+      "Defina uma meta de métrica ou categoria (por exemplo fillers < 3/min). O progresso usa a sessão mais recente.",
     kind: "Tipo de alvo",
     metric: "Métrica",
     category: "Categoria",
@@ -109,7 +114,11 @@ export function GoalsPanel() {
     <section className="rounded-lg border p-4" data-testid="goals-panel">
       <h2 className="mb-1 text-sm font-semibold">{t.heading}</h2>
       <p className="mb-4 text-sm text-muted-foreground">{t.intro}</p>
-      <form onSubmit={(event) => void create(event)} aria-busy={busy} className="mb-4 grid gap-3 sm:grid-cols-4">
+      <form
+        onSubmit={(event) => void create(event)}
+        aria-busy={busy}
+        className="mb-4 grid gap-3 sm:grid-cols-4"
+      >
         <label className="text-sm font-medium">
           {t.kind}
           <select
@@ -134,7 +143,11 @@ export function GoalsPanel() {
         </label>
         <label className="text-sm font-medium">
           {t.comparator}
-          <select name="comparator" defaultValue="<" className="mt-1 w-full rounded-md border px-3 py-2">
+          <select
+            name="comparator"
+            defaultValue="<"
+            className="mt-1 w-full rounded-md border px-3 py-2"
+          >
             <option value="<">&lt;</option>
             <option value="<=">&lt;=</option>
             <option value=">">&gt;</option>
@@ -172,8 +185,46 @@ export function GoalsPanel() {
         {goals.length === 0 ? <li className="text-muted-foreground">{t.empty}</li> : null}
         {goals.map((goal) => (
           <li key={goal.id || goal.label} data-testid="goal-row">
-            {goal.label || `${goal.metric_id || goal.category_id} ${goal.comparator} ${goal.target}`}
+            <span data-testid="goal-trail">
+              {goal.trail ||
+                goal.label ||
+                `${goal.metric_id || goal.category_id} ${goal.comparator} ${goal.target}`}
+            </span>
             {goal.achieved_at ? ` · ${t.achieved}` : ""}
+            {goal.history && goal.history.length > 1 ? (
+              <svg
+                viewBox="0 0 120 24"
+                className="ml-2 inline-block h-5 w-24 align-middle"
+                role="img"
+                aria-label={goal.trail || t.heading}
+                data-testid="goal-sparkline"
+              >
+                <path
+                  d={goalSparkline(
+                    goal.history.map((point) => point.value),
+                    goal.target
+                  )}
+                  fill="none"
+                  className="stroke-primary"
+                  strokeWidth="2"
+                />
+                <line
+                  x1="0"
+                  x2="120"
+                  y1={goalTargetY(
+                    goal.history.map((point) => point.value),
+                    goal.target
+                  )}
+                  y2={goalTargetY(
+                    goal.history.map((point) => point.value),
+                    goal.target
+                  )}
+                  className="stroke-muted-foreground"
+                  strokeDasharray="3 3"
+                  strokeWidth="1"
+                />
+              </svg>
+            ) : null}
           </li>
         ))}
       </ul>

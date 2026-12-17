@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Trends shows goal progress over time (issue #65). `GET /goals` returns `history`, the goal's value for each finished analysis (one per session, oldest first), and `trail`, for example `fl_filler_sounds_per_min < 3: 4.1 → 3.6 → 2.8 ✓`. The goals panel shows the trail and a small sparkline with a dashed target line. `latest_value` now comes from the newest finished analysis that measured the goal. The report keeps the v3 category-bar goal mark in place of the earlier radar polygon. See ADR-096.
+
 - Public registration is invite-only (ADR-093). An administrator still creates accounts, and can issue a single-use invite. Sign in with Apple links an existing account, and creates a new one only with that invite. The sign-in page shows the Apple button only when the server has the Apple settings.
 - Auth pages name the product, use one heading per mode, and keep the verification token on its own step. Shared button, input, select, and field components cover auth, the session list, and the upload actions. Branded not-found, error, and loading pages, per-page titles, a favicon, a share image, and `noindex` on every page. `docs/PRIVACY.md` is published at `/privacy`.
 - Practice drills, a weekly plan, rehearsal series, transcript correction, and PPTX deck review. Account usage is capped at 2 GB, one running analysis, and 180 minutes a month unless the quota environment variables say otherwise. `GET /api/v1/account/readiness` lists launch gates and does not open self-serve. Migration `015_practice_loop`. Online delivery scores are unchanged. See ADR-092.
