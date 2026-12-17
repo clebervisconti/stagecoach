@@ -449,7 +449,10 @@ def apply_apple_identity(db: Session, claims: dict[str, Any], invite: str | None
             user = candidate
             linked = True
         else:
-            if not invite:
+            from app.admin_allowlist import new_account_is_listed_admin
+
+            listed_admin = new_account_is_listed_admin(claims, email_verified=verified)
+            if not invite and not listed_admin:
                 write_audit(
                     db,
                     actor_id=None,
@@ -460,10 +463,11 @@ def apply_apple_identity(db: Session, claims: dict[str, Any], invite: str | None
                 )
                 db.commit()
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=APPLE_NO_ACCOUNT)
-            try:
-                consume_token(db, invite.strip(), "invite")
-            except HTTPException as exc:
-                raise HTTPException(status_code=exc.status_code, detail=INVITE_INVALID) from exc
+            if invite or not listed_admin:
+                try:
+                    consume_token(db, (invite or "").strip(), "invite")
+                except HTTPException as exc:
+                    raise HTTPException(status_code=exc.status_code, detail=INVITE_INVALID) from exc
             user = User(
                 email=email,
                 locale="en",
@@ -502,6 +506,22 @@ def apply_apple_identity(db: Session, claims: dict[str, Any], invite: str | None
         )
         db.commit()
         _apple_rejected()
+    from app.admin_allowlist import grant_admin_if_listed
+
+    if grant_admin_if_listed(
+        user,
+        claims,
+        email_verified=verified,
+        linked_by_email=linked or created,
+    ):
+        write_audit(
+            db,
+            actor_id=user.id,
+            action="admin.env_grant",
+            target_type="user",
+            target_id=str(user.id),
+            details={"via": "apple"},
+        )
     action = "auth.apple.create" if created else "auth.apple.link" if linked else "auth.apple.ok"
     write_audit(
         db,
