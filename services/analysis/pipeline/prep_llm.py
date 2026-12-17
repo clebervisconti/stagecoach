@@ -179,6 +179,7 @@ def build_plan_outputs(
     from pipeline.prep_structure import run_structure
 
     _scoring_path()
+    from scoring.objectives import prep_objectives
     from scoring.time_budget import CutItem, build_cut_list, build_time_budget, rehearsal_plan
 
     message = _message_block(plan, generate)
@@ -243,21 +244,14 @@ def build_plan_outputs(
                 for step in steps
             ],
         },
-        "objectives": [
+        "objectives": prep_objectives(
+            plan,
             {
-                "id": "core_message",
-                "text": core["text"],
-                "check_type": "llm_presence",
-                "word_count": core["word_count"],
+                "core_message": message,
+                "outline": structure.get("outline"),
             },
-            {"id": "cta", "text": message.get("cta"), "check_type": "llm_presence"},
-            {
-                "id": "time_90",
-                "text": "Speaking time stays within 90% of the slot",
-                "check_type": "metric_threshold",
-                "target_min": budget.available_speaking_min,
-            },
-        ],
+        )["objectives"],
+        "objectives_prompt_id": "prep_objectives_v1",
     }
     if section not in {"", "all"}:
         merged = dict(previous or {})
