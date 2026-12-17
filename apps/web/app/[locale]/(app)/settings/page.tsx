@@ -23,55 +23,61 @@ export default async function SettingsPage() {
   const email = session?.user?.email;
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-4">
-      <h1>{t("heading")}</h1>
+    <div className="mx-auto grid max-w-3xl gap-8">
+      <header className="grid gap-2">
+        <h1>{t("heading")}</h1>
+        <p className="cs-measure k-sec">{t("lede")}</p>
+      </header>
 
-      <div className="grid gap-4">
+      <section className="grid gap-3" aria-labelledby="settings-studio">
+        <h2 id="settings-studio" className="s-label">{t("groupStudio")}</h2>
         <AppearancePanel />
+      </section>
+
+      <section className="grid gap-3" aria-labelledby="settings-account">
+        <h2 id="settings-account" className="s-label">{t("groupAccount")}</h2>
         <div className="cs-panel">
-          <h2 className="mb-4 text-lg font-semibold">{t("account")}</h2>
+          <h2 className="cs-panel-title">{t("account")}</h2>
           <div className="space-y-2">
             <div className="flex justify-between gap-4">
               <span className="text-muted-foreground">{t("email")}</span>
               <span className="break-all">{email}</span>
             </div>
-            <Link href={`${prefix}/account/password`} className="inline-block text-sm underline">
+            <Link href={`${prefix}/account/password`} className="cs-text-link">
               {t("changePassword")}
             </Link>
           </div>
-        </div>
-
-        <AccountUsagePanel />
-
-        <ConsentPanel />
-
-        <AiProvidersPanel />
-
-        <ReviewPreferencePanel />
-
-        <RetentionPanel />
-
-        <AccessibilityPanel />
-
-        <AccountRightsPanel />
-
-        <div className="rounded-lg border bg-card p-6">
-          <h2 className="mb-4 text-lg font-semibold">Session</h2>
           <form
             action={async () => {
               "use server";
               await signOut();
             }}
           >
-            <button
-              type="submit"
-              className="rounded-md border border-input bg-background px-4 py-2 font-medium hover:bg-accent hover:text-accent-foreground"
-            >
+            <button type="submit" className="cs-button cs-button-ghost">
               {t("signOut")}
             </button>
           </form>
         </div>
-      </div>
+        <AccountUsagePanel />
+        <AccountRightsPanel />
+      </section>
+
+      <section className="grid gap-3" id="video-analysis" aria-labelledby="settings-coaching">
+        <h2 id="settings-coaching" className="s-label">{t("groupCoaching")}</h2>
+        <div className="cs-panel">
+          <ConsentPanel />
+        </div>
+        <ReviewPreferencePanel />
+        <RetentionPanel />
+      </section>
+
+      <details className="cs-disclose">
+        <summary>{t("groupAdvanced")}</summary>
+        <div className="grid gap-3">
+          <AiProvidersPanel />
+          <AccessibilityPanel />
+        </div>
+      </details>
     </div>
   );
 }

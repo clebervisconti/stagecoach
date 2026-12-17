@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject } from "react";
 import { useTranslations } from "next-intl";
+import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import type { ReportEvidence } from "@/lib/report-types";
 import {
   evidenceSeekTime,
@@ -40,6 +41,8 @@ export function ReportPlayer({
   const [src, setSrc] = useState(`/api/stagecoach/sessions/${sessionId}/media`);
   const [error, setError] = useState("");
   const [mediaReady, setMediaReady] = useState(false);
+  const [paused, setPaused] = useState(true);
+  const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [focusedLaneId, setFocusedLaneId] = useState<string | null>(null);
 
@@ -134,7 +137,7 @@ export function ReportPlayer({
         className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={t("playerRegion")}
       >
-        <div className="relative aspect-video overflow-hidden rounded-md bg-black">
+        <div className="relative aspect-video overflow-hidden rounded-md bg-[color:var(--black)]">
           {error ? (
             <div
               role="alert"
@@ -146,12 +149,14 @@ export function ReportPlayer({
           ) : (
             <video
               ref={mediaRef}
-              controls
               preload="metadata"
-              className="absolute inset-0 h-full w-full rounded-md bg-black"
+              className="absolute inset-0 h-full w-full rounded-md bg-[color:var(--black)]"
               src={src}
+              onPlay={() => setPaused(false)}
+              onPause={() => setPaused(true)}
               onLoadedMetadata={() => {
                 setMediaReady(true);
+                setDuration(Number.isFinite(mediaRef.current?.duration) ? mediaRef.current?.duration ?? 0 : 0);
                 setError("");
               }}
               onTimeUpdate={() => {
@@ -184,6 +189,66 @@ export function ReportPlayer({
           )}
         </div>
       </div>
+      <div className="cs-transport" aria-label={t("transport")}>
+        <button
+          type="button"
+          className="cs-transport-btn"
+          aria-label={paused ? t("play") : t("pause")}
+          disabled={!mediaReady || Boolean(error)}
+          onClick={() => {
+            const el = mediaRef.current;
+            if (!el) return;
+            if (el.paused) void el.play();
+            else el.pause();
+          }}
+        >
+          {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+        </button>
+        <span className="cs-transport-time">{formatTimestamp(currentTime)}</span>
+        <input
+          type="range"
+          className="cs-scrub"
+          min={0}
+          max={duration || 0}
+          step={0.1}
+          value={duration ? Math.min(currentTime, duration) : 0}
+          aria-label={t("scrub")}
+          disabled={!mediaReady || Boolean(error) || duration <= 0}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            if (mediaRef.current) mediaRef.current.currentTime = next;
+            setCurrentTime(next);
+            onTime?.(next);
+          }}
+        />
+        <span className="cs-transport-time">{formatTimestamp(duration)}</span>
+        <button
+          type="button"
+          className="cs-transport-btn ghost"
+          aria-label={t("skipBack")}
+          disabled={!mediaReady || Boolean(error)}
+          onClick={() => {
+            const el = mediaRef.current;
+            if (!el) return;
+            el.currentTime = Math.max(0, el.currentTime - SKIP_S);
+          }}
+        >
+          <SkipBack className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="cs-transport-btn ghost"
+          aria-label={t("skipForward")}
+          disabled={!mediaReady || Boolean(error)}
+          onClick={() => {
+            const el = mediaRef.current;
+            if (!el) return;
+            el.currentTime = el.currentTime + SKIP_S;
+          }}
+        >
+          <SkipForward className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
       <p className="mt-2 text-xs text-muted-foreground">{t("playerHelp")}</p>
       <ReportTimeline
         sessionId={sessionId}
@@ -201,7 +266,7 @@ export function ReportPlayer({
               onClick={() => {
                 if (!isSessionWideEvidence(item)) seekEvidence(item.t_start);
               }}
-              className="block w-full rounded-md border p-3 text-left text-sm hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="block min-h-11 w-full rounded-md border bg-[color:var(--elevated)] p-3 text-left text-sm hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {isSessionWideEvidence(item) ? (
                 <span className="font-mono text-xs text-muted-foreground">{t("wholeSession")}</span>

@@ -37,9 +37,9 @@ function InsightList({
     return item.title;
   };
   const toneClass = {
-    opp: "bg-[color:var(--bg-subtle)]",
-    str: "bg-[color:var(--bg-subtle)]",
-    weak: "bg-[color:var(--bg-subtle)]",
+    opp: "border-l-2 border-[color:var(--status-info)] bg-[color:var(--elevated)]",
+    str: "border-l-2 border-[color:var(--status-success)] bg-[color:var(--elevated)]",
+    weak: "border-l-2 border-[color:var(--status-warning)] bg-[color:var(--elevated)]",
   }[tone];
   if (!items.length) {
     return <p className="text-sm text-muted-foreground">{empty}</p>;
@@ -49,9 +49,9 @@ function InsightList({
       {items.map((item) => (
         <li key={`${item.category_id}-${item.title}`} className={`rounded-md p-3 ${toneClass}`}>
           <p className="font-medium">{titleFor(item)}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{item.body}</p>
+          <p className="cs-measure mt-1 text-sm text-muted-foreground">{item.body}</p>
           {item.fix && (
-            <p className="mt-2 text-sm">
+            <p className="cs-measure mt-2 text-sm">
               <span className="font-medium">{t("fix")}: </span>
               {item.fix}
             </p>
@@ -81,7 +81,7 @@ function InsightList({
                     key={id}
                     type="button"
                     onClick={() => onSeek?.(evidence.t_start)}
-                    className="rounded-md border bg-background px-2 py-1 font-mono text-xs hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="cs-nums inline-flex min-h-11 items-center rounded-md border bg-[color:var(--surface)] px-3 font-mono text-xs hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     ▶ {formatTimestamp(evidence.t_start)}
                   </button>

@@ -239,10 +239,10 @@ export function SignInForm() {
   const showForm = mode !== "register" || Boolean(invite);
 
   return (
-    <div data-testid="sign-in-form" data-mode={mode} data-state={phase} aria-busy={phase === "loading"} className="grid gap-4">
+    <div data-testid="sign-in-form" data-mode={mode} data-state={phase} aria-busy={phase === "loading"} className="cs-panel">
       <div className="k-col" style={{ gap: 10 }}>
         <h1>{heading}</h1>
-        <p className="k-sec">{mode === "login" ? t.loginIntro : intro}</p>
+        <p className="cs-measure k-sec">{mode === "login" ? t.loginIntro : intro}</p>
       </div>
       <div className="cs-tabs" role="tablist" aria-label={t.startHow}>
         <button type="button" className="cs-tab" role="tab" aria-selected={mode !== "register"} onClick={() => switchMode("login")}>
@@ -300,7 +300,9 @@ export function SignInForm() {
       </p>
       <p className="k-note">
         {t.newAccounts}{" "}
-        <Link href={`${prefix}/privacy`}>{t.privacy}</Link>
+        <Link href={`${prefix}/privacy`} className="underline underline-offset-2" data-testid="privacy-link">
+          {t.privacy}
+        </Link>
       </p>
       {notice ? (
         <p className="mt-4 text-sm" data-testid="auth-success">
@@ -312,15 +314,6 @@ export function SignInForm() {
           {error}
         </p>
       ) : null}
-      <p className="text-sm">
-        <a
-          href={locale === "pt-BR" ? "/pt-BR/privacy" : "/privacy"}
-          className="underline"
-          data-testid="privacy-link"
-        >
-          {t.privacy}
-        </a>
-      </p>
     </div>
   );
 }

@@ -159,6 +159,11 @@
     "needsVideo": "Ligue primeiro a análise de vídeo. Sinais de expressão e rastreamento detalhado não são usados sem ela.",
     "policyVersion": "Versão da política",
     "loading": "Carregando o texto do consentimento…",
+    "purposes": {
+      "video_analysis": "Análise de vídeo",
+      "expression_analysis": "Análise de expressão",
+      "keep_detailed_tracking": "Rastreamento detalhado"
+    },
     "revoked": "Esta finalidade foi revogada. O estado atual é desligado."
   },
   "settings": {
@@ -168,6 +173,11 @@
     "locale": "Idioma",
     "signOut": "Sair",
     "changePassword": "Alterar senha",
+    "lede": "Aparência, conta e como a análise trata as suas gravações.",
+    "groupStudio": "Estúdio",
+    "groupAccount": "Conta",
+    "groupCoaching": "Coaching",
+    "groupAdvanced": "Avançado",
     "reviewPref": {
       "title": "Preferências de análise",
       "sub": "Vale para webinar e palestra online.",
@@ -527,6 +537,12 @@
     "playerEmpty": "O player da gravação aparece aqui quando a mídia estiver pronta.",
     "playerRegion": "Player da gravação. Espaço toca ou pausa. Setas avançam 5 segundos. J e L saltam entre evidências.",
     "playerHelp": "Espaço: tocar/pausar. ←/→: 5 segundos. J/L: evidência anterior/seguinte. Os chips buscam 2 segundos antes do timestamp.",
+    "transport": "Controles de reprodução",
+    "play": "Tocar",
+    "pause": "Pausar",
+    "skipBack": "Voltar 5 segundos",
+    "skipForward": "Avançar 5 segundos",
+    "scrub": "Buscar na gravação",
     "highlightToggles": "Tipos de destaque da transcrição",
     "highlights": {
       "filler_sound": "Sons de preenchimento",

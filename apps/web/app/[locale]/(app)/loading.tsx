@@ -1,10 +1,13 @@
 export default function AppLoading() {
   return (
-    <div className="px-6 py-8" aria-busy="true">
+    <div className="grid gap-4 px-6 py-8" aria-busy="true">
       <p className="sr-only">Loading</p>
-      <div className="h-8 w-48 bg-muted" />
-      <div className="mt-6 h-24 bg-muted" />
-      <div className="mt-3 h-24 bg-muted" />
+      <div className="k-skel" style={{ height: 36, width: "42%" }} />
+      <div className="k-skel" style={{ height: 16, width: "68%" }} />
+      <div className="cs-panel" aria-hidden="true">
+        <div className="k-skel" style={{ height: 18, width: "28%" }} />
+        <div className="k-skel" style={{ height: 72 }} />
+      </div>
     </div>
   );
 }

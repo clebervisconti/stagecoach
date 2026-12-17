@@ -26,8 +26,6 @@ import {
 import { CategoryCard } from "./category-cards";
 
 const ROW_HEIGHT = 72;
-const MARK = { talkOver: "▲", deadAir: "■", silentDemo: "◆", prompt: "●" } as const;
-
 type Props = {
   report: AnalysisReport;
   document: ScreenDocument | null;
@@ -227,7 +225,7 @@ function ReadyView({
                 aria-label={t(`screenFlow.legend.${marker.kind}`)}
                 onClick={() => onSeek(marker.t)}
               >
-                {MARK[marker.kind]}
+                <span className={`cs-flow-mark cs-flow-mark-${marker.kind}`} aria-hidden="true" />
                 {group.length > 1 ? group.length : ""}
               </button>
             );

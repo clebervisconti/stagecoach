@@ -159,6 +159,11 @@
     "needsVideo": "Turn on video analysis first. Expression signals and detailed tracking are not used without it.",
     "policyVersion": "Policy version",
     "loading": "Loading consent text…",
+    "purposes": {
+      "video_analysis": "Video analysis",
+      "expression_analysis": "Expression analysis",
+      "keep_detailed_tracking": "Detailed tracking"
+    },
     "revoked": "This purpose was revoked. Latest state is off."
   },
   "settings": {
@@ -168,6 +173,11 @@
     "locale": "Locale",
     "signOut": "Sign Out",
     "changePassword": "Change password",
+    "lede": "Appearance, account, and how analysis treats your recordings.",
+    "groupStudio": "Studio",
+    "groupAccount": "Account",
+    "groupCoaching": "Coaching",
+    "groupAdvanced": "Advanced",
     "reviewPref": {
       "title": "Analysis preferences",
       "sub": "Applies to webinar and online-talk sessions.",
@@ -527,6 +537,12 @@
     "playerEmpty": "The recording player will appear here when the media is ready.",
     "playerRegion": "Recording player. Space plays or pauses. Left and right skip 5 seconds. J and L jump to evidence markers.",
     "playerHelp": "Space: play/pause. ←/→: skip 5 seconds. J/L: previous/next evidence. Evidence chips seek 2 seconds before the timestamp.",
+    "transport": "Playback controls",
+    "play": "Play",
+    "pause": "Pause",
+    "skipBack": "Back 5 seconds",
+    "skipForward": "Forward 5 seconds",
+    "scrub": "Seek in recording",
     "highlightToggles": "Transcript highlight types",
     "highlights": {
       "filler_sound": "Filler sounds",

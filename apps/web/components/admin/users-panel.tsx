@@ -246,17 +246,22 @@ export function AdminUsersPanel() {
       </button>
 
       {phase === "loading" ? (
-        <p className="mt-8 text-sm" data-testid="admin-loading">
-          {t.loading}
-        </p>
+        <div className="mt-8 grid gap-3" data-testid="admin-loading" aria-busy="true">
+          <p className="cs-sr-only">{t.loading}</p>
+          <div className="k-skel" style={{ height: 48 }} />
+          <div className="k-skel" style={{ height: 96 }} />
+          <div className="k-skel" style={{ height: 96 }} />
+        </div>
       ) : null}
 
       {phase === "error" ? (
-        <div className="mt-8 space-y-3" data-testid="admin-error" role="alert">
-          <p className="text-sm text-destructive">{error || t.loadError}</p>
-          <button type="button" data-testid="admin-retry" className="border px-3 py-2 text-sm" onClick={() => void load(query)}>
-            {t.retry}
-          </button>
+        <div className="cs-alert cs-alert-critical mt-8" data-testid="admin-error" role="alert">
+          <div className="cs-alert-body">
+            <p>{error || t.loadError}</p>
+            <button type="button" data-testid="admin-retry" className="cs-button cs-button-ghost" onClick={() => void load(query)}>
+              {t.retry}
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -274,29 +279,30 @@ export function AdminUsersPanel() {
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                className="mt-1 w-full px-3 py-2"
+                className="cs-field mt-1"
                 data-testid="admin-search"
               />
             </label>
-            <button type="submit" className="border px-3 py-2 text-sm sm:self-end">
+            <button type="submit" className="cs-button cs-button-ghost sm:self-end">
               {t.search}
             </button>
           </form>
 
-          <form onSubmit={(event) => void onCreate(event)} className="space-y-3 border bg-card p-4">
-            <h2 className="text-lg">{t.create}</h2>
+          <details className="cs-disclose">
+            <summary>{t.create}</summary>
+            <form onSubmit={(event) => void onCreate(event)} className="grid gap-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="text-sm">
                 {t.email}
-                <input name="email" type="email" required className="mt-1 w-full px-3 py-2" data-testid="admin-create-email" />
+                <input name="email" type="email" required className="cs-field mt-1" data-testid="admin-create-email" />
               </label>
               <label className="text-sm">
                 {t.name}
-                <input name="name" className="mt-1 w-full px-3 py-2" data-testid="admin-create-name" />
+                <input name="name" className="cs-field mt-1" data-testid="admin-create-name" />
               </label>
               <label className="text-sm">
                 {t.role}
-                <select name="role" defaultValue="member" className="mt-1 w-full px-3 py-2" data-testid="admin-create-role">
+                <select name="role" defaultValue="member" className="cs-field mt-1" data-testid="admin-create-role">
                   <option value="member">member</option>
                   <option value="admin">admin</option>
                   <option value="viewer">viewer</option>
@@ -308,20 +314,21 @@ export function AdminUsersPanel() {
                   name="temp_password"
                   type="text"
                   autoComplete="off"
-                  className="mt-1 w-full px-3 py-2"
+                  className="cs-field mt-1"
                   data-testid="admin-create-temp"
                 />
               </label>
             </div>
-            <p className="text-sm text-muted-foreground">{t.tempHint}</p>
-            <label className="flex items-center gap-2 text-sm">
+            <p className="cs-measure text-sm text-muted-foreground">{t.tempHint}</p>
+            <label className="flex min-h-11 items-center gap-2 text-sm">
               <input name="online_modes" type="checkbox" />
               {t.online}
             </label>
-            <button type="submit" disabled={busy} className="bg-primary px-3 py-2 text-sm text-primary-foreground" data-testid="admin-create-submit">
+            <button type="submit" disabled={busy} className="cs-button cs-button-primary" data-testid="admin-create-submit">
               {busy ? t.saving : t.submit}
             </button>
-          </form>
+            </form>
+          </details>
 
           {notice ? (
             <p className="break-all text-sm" data-testid="admin-notice">
@@ -341,7 +348,7 @@ export function AdminUsersPanel() {
           ) : (
             <ul className="space-y-3">
               {users.map((user) => (
-                <li key={user.id} className="min-w-0 border bg-card p-4" data-testid="admin-user">
+                <li key={user.id} className="cs-panel min-w-0" data-testid="admin-user">
                   <p className="break-all text-sm font-medium">{user.email}</p>
                   {user.name ? <p className="text-sm text-muted-foreground">{user.name}</p> : null}
                   <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -358,7 +365,7 @@ export function AdminUsersPanel() {
                       <select
                         value={user.role}
                         aria-label={`${t.role} ${user.email}`}
-                        className="mt-1 w-full px-3 py-2"
+                        className="cs-field mt-1"
                         disabled={busy}
                         onChange={(event) => void patch(user, { role: event.target.value })}
                       >
@@ -368,24 +375,24 @@ export function AdminUsersPanel() {
                       </select>
                     </label>
                     <div className="grid grid-cols-1 gap-2">
-                      <button type="button" disabled={busy} className="border px-3 py-2 text-xs" onClick={() => void patch(user, { disabled: !user.disabled })}>
+                      <button type="button" disabled={busy} className="cs-button cs-button-ghost" onClick={() => void patch(user, { disabled: !user.disabled })}>
                         {user.disabled ? t.enable : t.disable}
                       </button>
                       <button
                         type="button"
                         disabled={busy}
-                        className="border px-3 py-2 text-xs"
+                        className="cs-button cs-button-ghost"
                         onClick={() => void patch(user, { online_modes: !user.online_modes })}
                       >
                         {user.online_modes ? t.onlineOff : t.onlineOn}
                       </button>
-                      <button type="button" disabled={busy} className="border px-3 py-2 text-xs" onClick={() => void resetPassword(user)}>
+                      <button type="button" disabled={busy} className="cs-button cs-button-ghost" onClick={() => void resetPassword(user)}>
                         {t.reset}
                       </button>
-                      <button type="button" disabled={busy} className="border px-3 py-2 text-xs" onClick={() => void revoke(user)}>
+                      <button type="button" disabled={busy} className="cs-button cs-button-ghost" onClick={() => void revoke(user)}>
                         {t.revoke}
                       </button>
-                      <button type="button" disabled={busy} className="border px-3 py-2 text-xs" onClick={() => setPendingDelete(user)}>
+                      <button type="button" disabled={busy} className="cs-button cs-button-destructive" onClick={() => setPendingDelete(user)}>
                         {t.delete}
                       </button>
                     </div>
