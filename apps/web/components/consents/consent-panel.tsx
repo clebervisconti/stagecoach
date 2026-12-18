@@ -114,9 +114,9 @@ function ConsentCard({
       data-testid={`consent-${purpose}`}
       className="rounded-lg border bg-card p-4"
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex min-h-11 items-center justify-between gap-4">
         <label htmlFor={inputId} className="text-sm font-medium">
-          {item?.title ?? purpose}
+          {item?.title ?? t(`purposes.${purpose}`)}
         </label>
         <input
           id={inputId}
@@ -126,7 +126,7 @@ function ConsentCard({
           checked={granted}
           disabled={busy || locked || !item}
           onChange={(event) => onToggle(event.target.checked)}
-          className="mt-1 h-4 w-4"
+          className="cs-consent-switch"
         />
       </div>
       {locked ? <p className="mt-2 text-xs text-muted-foreground">{t("needsVideo")}</p> : null}
@@ -150,7 +150,12 @@ function ConsentCard({
           </div>
         </dl>
       ) : (
-        <p className="mt-2 text-sm text-muted-foreground">{t("loading")}</p>
+        <div className="mt-3 grid gap-2" aria-busy="true">
+          <p className="cs-sr-only">{t("loading")}</p>
+          <div className="k-skel" style={{ height: 12, width: "72%" }} />
+          <div className="k-skel" style={{ height: 12, width: "100%" }} />
+          <div className="k-skel" style={{ height: 12, width: "84%" }} />
+        </div>
       )}
       {item?.revoked_at && !granted ? (
         <p className="mt-2 text-xs text-muted-foreground">{t("revoked")}</p>

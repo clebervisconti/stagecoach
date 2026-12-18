@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 type DeletionState = {
   status: string;
@@ -10,8 +10,16 @@ type DeletionState = {
   grace_days?: number;
 };
 
+function formatDue(value: string | null | undefined, locale: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 export function AccountRightsPanel() {
   const t = useTranslations("accountRights");
+  const locale = useLocale();
   const [deletion, setDeletion] = useState<DeletionState>({ status: "none" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -87,28 +95,28 @@ export function AccountRightsPanel() {
   return (
     <section
       data-testid="account-rights-panel"
-      className="rounded-lg border bg-card p-6"
+      className="cs-panel"
       aria-labelledby="account-rights-heading"
     >
       <h2 id="account-rights-heading" className="text-lg font-semibold">
         {t("heading")}
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("intro")}</p>
+      <p className="cs-measure mt-1 text-sm text-muted-foreground">{t("intro")}</p>
       {error ? (
-        <div role="alert" className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm">
-          {error}
+        <div role="alert" className="cs-alert cs-alert-critical">
+          <div className="cs-alert-body">{error}</div>
         </div>
       ) : null}
       {pending ? (
         <p data-testid="deletion-pending" className="mt-3 text-sm">
-          {t("pending", { due: deletion.due_at || "" })}
+          {t("pending", { due: formatDue(deletion.due_at, locale) })}
         </p>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-3">
         <button
           type="button"
           data-testid="export-data"
-          className="rounded-md border border-input bg-background px-4 py-2 font-medium hover:bg-accent hover:text-accent-foreground"
+          className="cs-button cs-button-primary"
           disabled={busy === "export"}
           onClick={() => void exportData()}
         >
@@ -118,7 +126,7 @@ export function AccountRightsPanel() {
           <button
             type="button"
             data-testid="cancel-deletion"
-            className="rounded-md border border-input bg-background px-4 py-2 font-medium hover:bg-accent hover:text-accent-foreground"
+            className="cs-button cs-button-ghost"
             disabled={busy === "cancel"}
             onClick={() => void cancelDelete()}
           >
@@ -128,7 +136,7 @@ export function AccountRightsPanel() {
           <button
             type="button"
             data-testid="delete-account"
-            className="rounded-md border border-destructive/40 bg-background px-4 py-2 font-medium text-destructive hover:bg-destructive/10"
+            className="cs-button cs-button-destructive"
             disabled={busy === "delete"}
             onClick={() => void requestDelete()}
           >

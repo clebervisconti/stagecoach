@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, FileDown, MoreHorizontal, Trash2 } from "lucide-react";
+import { AlertTriangle, ChevronLeft, FileDown, MoreHorizontal, Trash2 } from "lucide-react";
 import type { AnalysisReport } from "@/lib/report-types";
 import { CategoryCards } from "@/components/report/category-cards";
 import { InsightsPanel } from "@/components/report/insights-panel";
@@ -362,9 +362,10 @@ export default function SessionPage() {
           <button
             type="button"
             onClick={() => router.push(sessionsPath)}
-            className="mb-3 text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="cs-text-link mb-3"
           >
-            ← {t("back")}
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            {t("back")}
           </button>
           <h1 className="break-words text-3xl font-bold">{session?.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -491,11 +492,12 @@ export default function SessionPage() {
       )}
 
       {session?.status === "failed" && !showPrepare && (
-        <section className="rounded-lg border border-destructive/40 bg-destructive/10 p-6">
-          <div className="flex items-center gap-2 font-semibold">
-            <AlertTriangle className="h-5 w-5" /> {t("failed")}
+        <section className="cs-alert cs-alert-critical" role="alert">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="cs-alert-body">
+            <p className="cs-alert-title">{t("failed")}</p>
+            <p>{session.job?.error?.message || t("failedHelp")}</p>
           </div>
-          <p className="mt-2 text-sm">{session.job?.error?.message || t("failedHelp")}</p>
         </section>
       )}
 

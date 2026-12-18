@@ -61,13 +61,13 @@ export function ReviewPreferencePanel() {
   const options: ReviewLayout[] = ["always", "when_unsure", "never"];
 
   return (
-    <section data-testid="review-preference" className="rounded-lg border bg-card p-6" aria-labelledby="review-pref-heading">
+    <section data-testid="review-preference" className="cs-panel" aria-labelledby="review-pref-heading">
       <h2 id="review-pref-heading" className="text-lg font-semibold">
         {t("reviewPref.title")}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("reviewPref.sub")}</p>
       {error ? (
-        <div role="alert" className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm">
+        <div role="alert" className="cs-alert cs-alert-critical">
           <p>{t("reviewPref.errorTitle")}</p>
           <p>{t("reviewPref.errorBody", { choice: t(`reviewPref.${error}`) })}</p>
         </div>

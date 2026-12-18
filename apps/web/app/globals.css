@@ -65,12 +65,18 @@
   --gray-900: #111114;
   --gray-950: #0a0a0c;
   --black: #000000;
-  --bg: var(--black);
-  --bg-subtle: var(--gray-900);
+  --canvas: var(--black);
+  --surface: var(--gray-850);
+  --elevated: var(--gray-750);
+  --bg: var(--canvas);
+  --bg-subtle: var(--surface);
   --bg-muted: var(--gray-800);
   --bg-emphasis: var(--gray-750);
-  --bg-raised: #111114;
-  --bg-app: #000000;
+  --bg-raised: var(--elevated);
+  --bg-app: var(--canvas);
+  --shadow-surface: inset 0 1px 0 var(--glass-highlight);
+  --shadow-elevated: inset 0 1px 0 var(--glass-highlight), 0 18px 40px var(--scrim);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23f0f0fa' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   --bg-inverse: var(--spectral);
   --scrim: #00000080;
   --scrim-strong: #000000cc;
@@ -104,6 +110,7 @@
   --action-primary-hover: var(--white);
   --focus: var(--white);
   --selection: #f0f0fa40;
+  --action-danger: #c2262e;
   --status-critical: #ff6b6b;
   --status-critical-subtle: #ff6b6b1f;
   --status-warning: #f2b035;
@@ -125,9 +132,9 @@
   --radius-sm: 8px;
   --background: var(--bg);
   --foreground: var(--text);
-  --card: var(--glass);
+  --card: var(--surface);
   --card-foreground: var(--text);
-  --popover: var(--bg-raised);
+  --popover: var(--elevated);
   --popover-foreground: var(--text);
   --primary: var(--action-primary);
   --primary-foreground: var(--text-inverse);
@@ -147,12 +154,18 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: var(--white);
-  --bg-subtle: var(--gray-25);
+  --canvas: var(--gray-25);
+  --surface: var(--white);
+  --elevated: var(--white);
+  --bg: var(--canvas);
+  --bg-subtle: var(--gray-50);
   --bg-muted: var(--gray-50);
   --bg-emphasis: var(--gray-100);
-  --bg-raised: #ffffff;
-  --bg-app: #fafafc;
+  --bg-raised: var(--elevated);
+  --bg-app: var(--canvas);
+  --shadow-surface: inset 0 1px 0 var(--glass-highlight), 0 1px 2px var(--line-subtle);
+  --shadow-elevated: inset 0 1px 0 var(--glass-highlight), 0 12px 28px var(--line);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%230a0a0c' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   --bg-inverse: var(--black);
   --line-subtle: #0a0a0c10;
   --line: #0a0a0c17;
@@ -233,13 +246,25 @@
     border-radius: var(--radius-pill);
   }
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
-  select,
   textarea {
-    background: var(--glass);
+    background: var(--surface);
     border: 1px solid var(--sc-control-edge);
     border-radius: var(--radius-pill);
     color: var(--text);
     min-height: 44px;
+  }
+  select {
+    appearance: none;
+    background-color: var(--surface);
+    background-image: var(--select-chevron);
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 12px 8px;
+    border: 1px solid var(--sc-control-edge);
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    min-height: 44px;
+    padding-right: 40px;
   }
   textarea {
     border-radius: var(--radius-md);
@@ -321,7 +346,7 @@
 
 :root[data-theme="light"] .cs-brand-lockup,
 :root[data-theme="light"] .cs-brand-mark {
-  background-color: #000000;
+  background-color: var(--black);
 }
 
 .cs-nav-link {
@@ -476,7 +501,7 @@
   position: absolute;
   box-sizing: border-box;
   border: 2px solid var(--text-on-media);
-  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--black), inset 0 0 0 1px var(--black);
   pointer-events: none;
   container-type: inline-size;
   margin: 0;
@@ -497,7 +522,7 @@ button.cs-region:not(.cs-region--ignored) {
 }
 .cs-region--selected {
   z-index: 2;
-  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 0 0 1px var(--text-on-media);
+  box-shadow: 0 0 0 1px var(--black), inset 0 0 0 1px var(--black), 0 0 0 1px var(--text-on-media);
 }
 .cs-region:focus-visible {
   outline: none;
@@ -538,8 +563,8 @@ button.cs-region:not(.cs-region--ignored) {
 .cs-region--ignored {
   border-style: dotted;
   background:
-    repeating-linear-gradient(45deg, rgb(240 240 250 / 0.55) 0 1px, transparent 1px 7px),
-    rgb(0 0 0 / 0.55);
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--spectral) 55%, transparent) 0 1px, transparent 1px 7px),
+    color-mix(in srgb, var(--black) 55%, transparent);
 }
 .file-row {
   min-width: 0;
@@ -559,7 +584,7 @@ button.cs-region:not(.cs-region--ignored) {
   align-items: center;
   max-width: 100%;
   overflow: hidden;
-  background: #000;
+  background: var(--black);
   color: var(--text-on-media);
   font: 500 12px/16px var(--font-sans);
   letter-spacing: 0;
@@ -602,6 +627,8 @@ button.cs-region:not(.cs-region--ignored) {
 .cs-button-primary {
   background: var(--action-primary);
   color: var(--text-inverse);
+  font-weight: 600;
+  box-shadow: var(--shadow-surface);
 }
 .cs-button-primary:hover:not(:disabled) {
   background: var(--action-primary-hover);
@@ -612,20 +639,29 @@ button.cs-region:not(.cs-region--ignored) {
   color: var(--text);
 }
 .cs-button-destructive {
-  background: var(--status-critical);
-  color: var(--text-strong);
+  background: var(--action-danger);
+  color: var(--white);
 }
 .cs-field {
   width: 100%;
   min-height: 48px;
   padding: 0 20px;
-  background: var(--glass);
+  background: var(--surface);
   border: 1px solid var(--sc-control-edge);
   border-radius: var(--radius-pill);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 24px;
+}
+select.cs-field {
+  appearance: none;
+  background-color: var(--surface);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  padding-right: 40px;
 }
 a.cs-text-link,
 button.cs-text-link {
@@ -684,6 +720,15 @@ button.cs-text-link {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+select {
+  appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  padding-right: 40px;
 }
 
 /* NEW O3 · screen flow. Aliases of existing hues only. */

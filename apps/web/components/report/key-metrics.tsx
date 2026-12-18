@@ -22,7 +22,7 @@ export function KeyMetrics({ report }: KeyMetricsProps) {
         {rows.map((row) => {
           const title = t(`keyMetrics.${row.id}`);
           return (
-            <li key={row.id} className="rounded-lg border bg-card p-5">
+            <li key={row.id} className="rounded-lg border border-[color:var(--line)] bg-[color:var(--elevated)] p-5 shadow-[var(--shadow-elevated)]">
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm text-muted-foreground">{title}</p>
                 <MetricInfo
@@ -35,7 +35,7 @@ export function KeyMetrics({ report }: KeyMetricsProps) {
                 />
               </div>
               {row.available ? (
-                <p className="mt-2 text-3xl font-bold">
+                <p className="cs-nums mt-2 text-3xl font-bold">
                   {row.formatted}{" "}
                   <span className="text-sm font-normal text-muted-foreground">
                     {t(`keyMetricUnits.${row.id}`)}

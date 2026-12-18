@@ -106,7 +106,7 @@ export function GoalsPanel() {
   }
 
   return (
-    <section className="rounded-lg border p-4" data-testid="goals-panel">
+    <section className="cs-panel" data-testid="goals-panel">
       <h2 className="mb-1 text-sm font-semibold">{t.heading}</h2>
       <p className="mb-4 text-sm text-muted-foreground">{t.intro}</p>
       <form onSubmit={(event) => void create(event)} aria-busy={busy} className="mb-4 grid gap-3 sm:grid-cols-4">
@@ -115,7 +115,7 @@ export function GoalsPanel() {
           <select
             value={kind}
             onChange={(event) => setKind(event.target.value as "metric" | "category")}
-            className="mt-1 w-full rounded-md border px-3 py-2"
+            className="cs-field mt-1"
             data-testid="goal-kind"
           >
             <option value="metric">{t.metric}</option>
@@ -127,14 +127,14 @@ export function GoalsPanel() {
           <input
             name="key"
             required
-            placeholder={kind === "metric" ? "fl_filler_sounds_per_min" : "fluency"}
-            className="mt-1 w-full rounded-md border px-3 py-2"
+            placeholder={kind === "metric" ? "Fillers per minute" : "Fluency"}
+            className="cs-field mt-1"
             data-testid="goal-key"
           />
         </label>
         <label className="text-sm font-medium">
           {t.comparator}
-          <select name="comparator" defaultValue="<" className="mt-1 w-full rounded-md border px-3 py-2">
+          <select name="comparator" defaultValue="<" className="cs-field mt-1">
             <option value="<">&lt;</option>
             <option value="<=">&lt;=</option>
             <option value=">">&gt;</option>
@@ -150,7 +150,7 @@ export function GoalsPanel() {
             step="any"
             required
             defaultValue={3}
-            className="mt-1 w-full rounded-md border px-3 py-2"
+            className="cs-field mt-1"
             data-testid="goal-target"
           />
         </label>
@@ -158,7 +158,7 @@ export function GoalsPanel() {
           type="submit"
           disabled={busy}
           data-testid="goal-submit"
-          className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground sm:col-span-4"
+          className="cs-button cs-button-primary sm:col-span-4"
         >
           {t.add}
         </button>

@@ -88,10 +88,17 @@ export function SessionsHome({
       {children}
 
       {loading && sessions.length === 0 && !children ? (
-        <div className="grid gap-3" data-testid="sessions-loading" aria-busy="true">
-          <div className="k-skel" style={{ height: 96 }} />
-          <div className="k-skel" style={{ height: 56 }} />
-          <div className="k-skel" style={{ height: 56 }} />
+        <div className="grid gap-4" data-testid="sessions-loading" aria-busy="true">
+          <div className="k-g4">
+            <div className="k-skel" style={{ height: 112 }} />
+            <div className="k-skel" style={{ height: 112 }} />
+            <div className="k-skel" style={{ height: 112 }} />
+          </div>
+          <div className="cs-panel" aria-hidden="true">
+            <div className="k-skel" style={{ height: 20, width: "32%" }} />
+            <div className="k-skel" style={{ height: 56 }} />
+            <div className="k-skel" style={{ height: 56 }} />
+          </div>
         </div>
       ) : null}
 
@@ -185,7 +192,7 @@ export function SessionsHome({
                       <span>
                         <span className="k-strong">{session.title}</span>
                         <br />
-                        <span className="k-ter" style={{ fontSize: 14 }}>{session.context_type.replaceAll("_", " ")}</span>
+                        <span className="k-ter" style={{ fontSize: 14 }}>{session.context_type.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase())}</span>
                       </span>
                       <span className="cs-session-status"><Status status={session.status} label={statusLabel(session.status, t)} /></span>
                       <span className="cs-num">{typeof session.overall === "number" ? Math.round(session.overall) : "—"}</span>

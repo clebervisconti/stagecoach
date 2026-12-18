@@ -60,19 +60,19 @@ export function AccountUsagePanel() {
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between">
           <dt>{t("storage")}</dt>
-          <dd>
+          <dd className="cs-nums">
             {storageGb} / {storageLimit} GB
           </dd>
         </div>
         <div className="flex justify-between">
           <dt>{t("minutes")}</dt>
-          <dd>
+          <dd className="cs-nums">
             {Math.round(usage.monthly_seconds / 60)} / {Math.round(usage.limits.monthly_seconds / 60)}
           </dd>
         </div>
         <div className="flex justify-between">
           <dt>{t("jobs")}</dt>
-          <dd>
+          <dd className="cs-nums">
             {usage.active_jobs} / {usage.limits.active_jobs}
           </dd>
         </div>

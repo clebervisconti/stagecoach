@@ -8,6 +8,8 @@ import { readJsonResponse, sparklinePath, trendsQuery, type TrendsPayload } from
 
 export default function TrendsPage() {
   const t = useTranslations("trends");
+  const report = useTranslations("report");
+  const plan = useTranslations("planForm");
   const [data, setData] = useState<TrendsPayload | null>(null);
   // The error is keyed by the query that produced it, so changing a filter hides a
   // stale error during render instead of clearing it synchronously in the effect.
@@ -47,19 +49,20 @@ export default function TrendsPage() {
       <div className="mb-8">
         <GoalsPanel />
       </div>
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+      <div className="cs-panel mb-6">
+        <div className="grid gap-3 sm:grid-cols-3">
         <label className="text-sm font-medium">
           {t("context")}
           <select
             value={context}
             onChange={(event) => setContext(event.target.value)}
-            className="mt-1 w-full rounded-md border px-3 py-2"
+            className="cs-field mt-1"
             data-testid="trends-context"
           >
             <option value="">{t("any")}</option>
             {CONTEXT_TYPES.map((type) => (
               <option key={type} value={type}>
-                {type}
+                {plan(`contexts.${type}`)}
               </option>
             ))}
           </select>
@@ -69,11 +72,11 @@ export default function TrendsPage() {
           <select
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            className="mt-1 w-full rounded-md border px-3 py-2"
+            className="cs-field mt-1"
           >
             <option value="">{t("any")}</option>
-            <option value="en">en</option>
-            <option value="pt-BR">pt-BR</option>
+            <option value="en">English</option>
+            <option value="pt-BR">Português</option>
           </select>
         </label>
         <label className="text-sm font-medium">
@@ -81,14 +84,15 @@ export default function TrendsPage() {
           <select
             value={metric}
             onChange={(event) => setMetric(event.target.value)}
-            className="mt-1 w-full rounded-md border px-3 py-2"
+            className="cs-field mt-1"
           >
             <option value="">{t("overall")}</option>
-            <option value="pp_wpm">pp_wpm</option>
-            <option value="fl_filler_sounds_per_min">fl_filler_sounds_per_min</option>
-            <option value="tm_pct_of_slot">tm_pct_of_slot</option>
+            <option value="pp_wpm">{report("keyMetrics.pp_wpm")}</option>
+            <option value="fl_filler_sounds_per_min">{report("keyMetrics.fl_filler_sounds_per_min")}</option>
+            <option value="tm_pct_of_slot">{report("keyMetrics.tm_pct_of_slot")}</option>
           </select>
         </label>
+        </div>
       </div>
 
       {error ? (
@@ -112,7 +116,7 @@ export default function TrendsPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border p-4" data-testid="trends-improved">
               <h2 className="text-sm font-semibold">{t("mostImproved")}</h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="cs-nums text-sm text-muted-foreground">
                 {data.most_improved
                   ? `${data.most_improved.from} → ${data.most_improved.to}`
                   : t("empty")}

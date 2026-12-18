@@ -87,7 +87,7 @@ export function TranscriptTab({ payload, onSeek }: TranscriptTabProps) {
               type="button"
               aria-pressed={enabled.has(kind)}
               onClick={() => toggle(kind)}
-              className={`rounded-full border px-3 py-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`inline-flex min-h-11 items-center rounded-full border px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 enabled.has(kind) ? KIND_CLASS[kind] : "bg-muted text-muted-foreground"
               }`}
             >
@@ -98,10 +98,10 @@ export function TranscriptTab({ payload, onSeek }: TranscriptTabProps) {
         <div className="max-h-[32rem] space-y-3 overflow-y-auto pr-2">
           {segments.map((segment: TranscriptSegment, index) => (
             <div key={String(segment.id ?? index)} className="rounded-md p-2">
-              <p className="mb-1 font-mono text-xs text-muted-foreground">
+              <p className="cs-nums mb-1 font-mono text-xs text-muted-foreground">
                 {segment.speaker || t("speakerUnknown")} · {formatTimestamp(Number(segment.start ?? 0))}
               </p>
-              <p className="leading-7">
+              <p className="cs-measure leading-7">
                 {(segment.words?.length
                   ? segment.words
                   : String(segment.text ?? "")
