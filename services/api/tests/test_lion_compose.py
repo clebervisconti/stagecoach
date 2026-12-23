@@ -163,6 +163,53 @@ def test_lion_merged_compose_publishes_only_loopback_safe_ports():
     assert "server.js" in command_s or "next" in command_s
 
 
+PROD = REPO / "docker-compose.prod.yml"
+OTEL_KEYS = (
+    "OTEL_SERVICE_NAME",
+    "OTEL_EXPORTER_OTLP_ENDPOINT",
+    "OTEL_EXPORTER_OTLP_PROTOCOL",
+    "OTEL_TRACES_EXPORTER",
+    "OTEL_METRICS_EXPORTER",
+    "OTEL_LOGS_EXPORTER",
+    "OTEL_RESOURCE_ATTRIBUTES",
+)
+
+
+def _otel_env(env: dict[str, str]) -> dict[str, str]:
+    return {key: env[key] for key in OTEL_KEYS if key in env}
+
+
+@pytest.mark.skipif(shutil.which("docker") is None, reason="docker not on PATH")
+def test_lion_otel_matches_prod_and_api_is_instrumented():
+    data = _compose_config({"OTEL_EXPORTER_OTLP_ENDPOINT": "", "SPLUNK_RUM_TOKEN": ""})
+    prod = yaml.safe_load(PROD.read_text(encoding="utf-8"))["services"]
+    for name in ("api", "worker", "web"):
+        lion_env = _otel_env(_service_env(data["services"][name]))
+        prod_env = _otel_env(_service_env(prod[name]))
+        assert lion_env == prod_env, name
+        assert lion_env["OTEL_EXPORTER_OTLP_ENDPOINT"] == "http://host.docker.internal:4318"
+    api_command = data["services"]["api"].get("command")
+    api_command_s = " ".join(api_command) if isinstance(api_command, list) else str(api_command or "")
+    assert "opentelemetry-instrument uvicorn" in api_command_s
+    args = data["services"]["web"]["build"].get("args") or {}
+    assert "NEXT_PUBLIC_SPLUNK_RUM_TOKEN" in args
+    assert (args["NEXT_PUBLIC_SPLUNK_RUM_TOKEN"] or "") == ""
+
+
+@pytest.mark.skipif(shutil.which("docker") is None, reason="docker not on PATH")
+def test_lion_otel_endpoint_reads_from_env():
+    endpoint = "http://collector.example.test:4318"
+    data = _compose_config({"OTEL_EXPORTER_OTLP_ENDPOINT": endpoint})
+    for name in ("api", "worker", "web"):
+        assert _service_env(data["services"][name])["OTEL_EXPORTER_OTLP_ENDPOINT"] == endpoint
+
+
+def test_base_compose_keeps_otel_off_for_local_dev_and_ci():
+    text = BASE_COMPOSE.read_text(encoding="utf-8")
+    assert "host.docker.internal" not in text
+    assert "SPLUNK_RUM_TOKEN" not in text
+
+
 @pytest.mark.skipif(shutil.which("docker") is None, reason="docker not on PATH")
 def test_lion_public_url_reads_from_env():
     public = "https://stagecoach.example.test"

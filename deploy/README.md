@@ -77,7 +77,15 @@ make lion-up \
 `worker-beat` is on the `lion-beat` profile, not `workers`. Do not start it
 on LION unless you pass `--profile lion-beat`.
 
-The API overlay command is production uvicorn (no `--reload`). The worker
+The overlay gives the API, worker, and web the same `OTEL_*` settings as
+`docker-compose.prod.yml`. `OTEL_EXPORTER_OTLP_ENDPOINT` defaults to
+`http://host.docker.internal:4318`, which OrbStack resolves without
+`extra_hosts`. Set it in `ENV_FILE` to point at another collector. The web
+build argument `NEXT_PUBLIC_SPLUNK_RUM_TOKEN` comes from `SPLUNK_RUM_TOKEN`
+and is empty unless the operator exports it, so RUM stays off.
+
+The API overlay command is production uvicorn (no `--reload`), wrapped in
+`opentelemetry-instrument` so the FastAPI instrumentors load. The worker
 image is a multi-stage build: `g++` / `make` / `ninja` stay in the build
 stage so `praat-parselmouth` can compile on arm64, with build tools pinned
 in `services/analysis/requirements-build.txt`. Torch is `2.4.1+cpu`

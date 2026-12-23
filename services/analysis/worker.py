@@ -28,14 +28,18 @@ logging.basicConfig(
 @worker_process_init.connect(weak=False)
 def init_telemetry(*args, **kwargs):
     # Exporter threads do not survive the prefork fork, so each child starts its own.
+    # initialize() is what opentelemetry-instrument runs: the Splunk distro and
+    # configurator plus the installed instrumentors (Celery, SQLAlchemy, Redis,
+    # requests). init_splunk_otel() alone loads no instrumentors, so no task spans.
     if not os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT"):
         return
     try:
-        from splunk_otel import init_splunk_otel
+        import splunk_otel  # noqa: F401
+        from opentelemetry.instrumentation.auto_instrumentation import initialize
     except ImportError:
         return
     try:
-        init_splunk_otel()
+        initialize()
     except Exception:
         logging.getLogger(__name__).exception("OpenTelemetry failed to start")
 
