@@ -23,14 +23,25 @@ services:
   api:
     ports: !reset []
     # Idempotent. A restart at head is a no-op. Matches docker-compose.prod.yml.
+    # opentelemetry-instrument loads the FastAPI/SQLAlchemy/Redis instrumentors.
+    # init_api_otel() alone only configures exporters, so plain uvicorn sends no spans.
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+             opentelemetry-instrument uvicorn app.main:app --host 0.0.0.0 --port 8000"
     environment:
       LLM_PROVIDER: ${LLM_PROVIDER:-local}
       LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-}
       XAI_API_KEY: ${XAI_API_KEY:-}
       STAGECOACH_PUBLIC_URL: ${STAGECOACH_PUBLIC_URL:-http://127.0.0.1:8870}
+      # Same OTel block as docker-compose.prod.yml. The host collector on LION
+      # listens on :4318; OrbStack resolves host.docker.internal without extra_hosts.
+      OTEL_SERVICE_NAME: stagecoach
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: otlp
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=cybersphere,stagecoach.component=api
 
   worker:
     environment:
@@ -42,6 +53,13 @@ services:
       NLTK_DATA: /models/nltk_data
       TORCH_HOME: /models/torch
       ALIGNMENT_PT_DIR: /models/alignment/wav2vec2-large-xlsr-53-portuguese
+      OTEL_SERVICE_NAME: stagecoach
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: otlp
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=cybersphere,stagecoach.component=worker
 
   # Beat is not used on the LION lab overlay. Start it with
   # `--profile lion-beat` only when someone explicitly wants the scheduler.
@@ -62,6 +80,10 @@ services:
       context: ./apps/web
       dockerfile: Dockerfile
       target: runner
+      args:
+        # Empty unless the operator exports SPLUNK_RUM_TOKEN at build time.
+        # Empty means RUM stays off. Never commit a value here.
+        NEXT_PUBLIC_SPLUNK_RUM_TOKEN: ${SPLUNK_RUM_TOKEN:-}
     ports: !override
       - "127.0.0.1:8870:3000"
     volumes: !reset []
@@ -76,6 +98,9 @@ services:
       NEXTAUTH_URL: ${STAGECOACH_PUBLIC_URL:-http://127.0.0.1:8870}
       STAGECOACH_PUBLIC_URL: ${STAGECOACH_PUBLIC_URL:-http://127.0.0.1:8870}
       NODE_ENV: production
+      OTEL_SERVICE_NAME: stagecoach
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=cybersphere,stagecoach.component=web
 
   mailpit:
     ports: !reset []
