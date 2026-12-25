@@ -33,6 +33,14 @@ services:
       LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-}
       XAI_API_KEY: ${XAI_API_KEY:-}
       STAGECOACH_PUBLIC_URL: ${STAGECOACH_PUBLIC_URL:-http://127.0.0.1:8870}
+      # Sign in with Apple (D9). Empty keeps the Apple button hidden.
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+      # Comma-separated emails promoted to admin on verified Apple sign-in.
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ADMIN_APPLE_SUBS: ${ADMIN_APPLE_SUBS:-}
       # Same OTel block as docker-compose.prod.yml. The host collector on LION
       # listens on :4318; OrbStack resolves host.docker.internal without extra_hosts.
       OTEL_SERVICE_NAME: stagecoach
@@ -98,6 +106,7 @@ services:
       NEXTAUTH_URL: ${STAGECOACH_PUBLIC_URL:-http://127.0.0.1:8870}
       STAGECOACH_PUBLIC_URL: ${STAGECOACH_PUBLIC_URL:-http://127.0.0.1:8870}
       NODE_ENV: production
+      APPLE_DOMAIN_ASSOCIATION: ${APPLE_DOMAIN_ASSOCIATION:-}
       OTEL_SERVICE_NAME: stagecoach
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4318}
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=cybersphere,stagecoach.component=web
