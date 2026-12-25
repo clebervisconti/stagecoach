@@ -72,3 +72,70 @@ def test_latest_job_uses_newest_finished_job_across_sessions():
     assert "order by analysis_jobs.created_at desc" in sql
     statuses = next(v for v in compiled.params.values() if isinstance(v, (list, tuple)))
     assert set(statuses) == {"succeeded", "partial"}
+
+
+def test_progress_trail_lists_recent_values_and_marks_achieved():
+    from app.goals_service import progress_trail
+
+    goal = {
+        "metric_id": "fl_filler_sounds_per_min",
+        "comparator": "<",
+        "target": 3.0,
+        "achieved_at": "2026-12-01T00:00:00",
+    }
+    history = [{"value": 4.1}, {"value": 3.6}, {"value": 2.8}]
+    assert progress_trail(goal, history) == "fl_filler_sounds_per_min < 3: 4.1 → 3.6 → 2.8 ✓"
+    assert progress_trail({**goal, "achieved_at": None}, []) == "fl_filler_sounds_per_min < 3: —"
+    long_history = [{"value": float(n)} for n in range(1, 9)]
+    assert progress_trail({**goal, "achieved_at": None}, long_history).endswith("3 → 4 → 5 → 6 → 7 → 8")
+
+
+def test_finished_jobs_keep_newest_finished_job_per_session_oldest_first():
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    from app.routers import goals as goals_router
+
+    jobs = [
+        SimpleNamespace(id="j1", session_id="s1", created_at=datetime(2026, 12, 1)),
+        SimpleNamespace(id="j2", session_id="s2", created_at=datetime(2026, 12, 2)),
+        SimpleNamespace(id="j3", session_id="s1", created_at=datetime(2026, 12, 3)),
+    ]
+
+    class _Query:
+        def join(self, *args):
+            return self
+
+        def filter(self, *args):
+            return self
+
+        def order_by(self, *args):
+            return self
+
+        def all(self):
+            return jobs
+
+    db = SimpleNamespace(query=lambda *args: _Query())
+    kept = goals_router._finished_jobs(db, "user-1")
+    assert [job.id for job in kept] == ["j2", "j3"]
+
+
+def test_history_skips_sessions_without_the_value_and_flags_met():
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    from app.routers import goals as goals_router
+
+    values = {"j1": 4.1, "j2": None, "j3": 2.8}
+    jobs = [
+        SimpleNamespace(id=job_id, session_id=f"s-{job_id}", created_at=datetime(2026, 12, day))
+        for day, job_id in ((1, "j1"), (2, "j2"), (3, "j3"))
+    ]
+    goal = SimpleNamespace(metric_id="fl_filler_sounds_per_min", category_id=None, comparator="<", target=3.0)
+    original = goals_router._job_value
+    goals_router._job_value = lambda db, job, goal: values[job.id]
+    try:
+        history = goals_router._history(None, jobs, goal)
+    finally:
+        goals_router._job_value = original
+    assert [(point["value"], point["met"]) for point in history] == [(4.1, False), (2.8, True)]
