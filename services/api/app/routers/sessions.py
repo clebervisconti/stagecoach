@@ -8,7 +8,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse, JSONResponse
@@ -31,6 +31,7 @@ from app.deletion import (
     session_object_prefix,
 )
 from app.coaching import coaching_document, remember_baseline
+from app.objectives_eval import FINISHED_JOB_STATUSES, evaluate_from_artifacts, store_results
 from app.consents.store import snapshot_for_user
 from app.na_codes import infer_na_code
 from app.session_plans import resolve_talk_plan
@@ -879,33 +880,10 @@ def _coaching_inputs(session: SessionModel, user: User, db: Session) -> dict:
         )
     outputs = plan.outputs if plan and isinstance(plan.outputs, dict) else {}
     groups: list[list[dict]] = []
+    evaluation: Optional[dict[str, Any]] = None
+    objectives = list(outputs.get("objectives") or [])
     if plan:
-        linked = (
-            db.query(SessionModel)
-            .filter(SessionModel.talk_plan_id == plan.id, SessionModel.user_id == user.id)
-            .order_by(SessionModel.created_at.asc())
-            .all()
-        )
-        for linked_session in linked:
-            job_ids = [
-                row.id
-                for row in db.query(AnalysisJob).filter(AnalysisJob.session_id == linked_session.id).all()
-            ]
-            if not job_ids:
-                continue
-            scores = (
-                db.query(ObjectiveScore)
-                .filter(ObjectiveScore.job_id.in_(job_ids), ObjectiveScore.talk_plan_id == plan.id)
-                .all()
-            )
-            if not scores:
-                continue
-            groups.append(
-                [
-                    {"objective_id": row.objective_id, "status": row.status, "score": row.score}
-                    for row in scores
-                ]
-            )
+        evaluation, groups, objectives = _objective_results(session, plan, outputs, db)
     history_rows = (
         db.query(MetricValue.metric_id, MetricValue.raw_value, SessionModel.id)
         .join(AnalysisJob, MetricValue.job_id == AnalysisJob.id)
@@ -934,8 +912,8 @@ def _coaching_inputs(session: SessionModel, user: User, db: Session) -> dict:
             current_metrics.append(
                 {"metric_id": row.metric_id, "raw_value": row.raw_value, "score": row.score}
             )
-    return coaching_document(
-        objectives=list(outputs.get("objectives") or []),
+    document = coaching_document(
+        objectives=objectives,
         outline=list(outputs.get("outline") or []),
         rehearsal_groups=groups,
         language=session.language or "en",
@@ -944,6 +922,96 @@ def _coaching_inputs(session: SessionModel, user: User, db: Session) -> dict:
         current_metrics=current_metrics,
         linked_plan=plan is not None,
     )
+    document["objective_results"] = list((evaluation or {}).get("results") or [])
+    document["objectives_score"] = (evaluation or {}).get("objectives_score")
+    return document
+
+
+def _latest_finished_job(session_id: Any, db: Session) -> Optional[AnalysisJob]:
+    return (
+        db.query(AnalysisJob)
+        .filter(
+            AnalysisJob.session_id == session_id,
+            AnalysisJob.status.in_(FINISHED_JOB_STATUSES),
+        )
+        .order_by(AnalysisJob.created_at.desc())
+        .first()
+    )
+
+
+def _objective_results(
+    session: SessionModel, plan: TalkPlan, plan_outputs: dict, db: Session
+) -> tuple[Optional[dict[str, Any]], list[list[dict]], list[Any]]:
+    """Evaluate this rehearsal and earlier linked rehearsals (issue #62).
+
+    Stores one ``objective_scores`` row per objective and job so the plan view
+    and rehearsal progress can read them. Evaluation failures never break the
+    coaching response.
+    """
+    plan_fields = {
+        "title": plan.title,
+        "goal": plan.goal,
+        "must_include": plan.must_include,
+    }
+    linked = (
+        db.query(SessionModel)
+        .filter(SessionModel.talk_plan_id == plan.id, SessionModel.user_id == session.user_id)
+        .order_by(SessionModel.created_at.asc())
+        .all()
+    )
+    current: Optional[dict[str, Any]] = None
+    groups: list[list[dict]] = []
+    wrote = False
+    for linked_session in linked:
+        job = _latest_finished_job(linked_session.id, db)
+        if job is None:
+            continue
+        try:
+            body = evaluate_from_artifacts(
+                plan_outputs=plan_outputs,
+                plan=plan_fields,
+                outputs=_merged_outputs(job, db),
+                media_root=MEDIA_ROOT,
+            )
+        except Exception:  # noqa: BLE001 - objectives are additive; the report must still load
+            logger.exception("objective evaluation failed for job %s", job.id)
+            body = None
+        if body is None:
+            stored = (
+                db.query(ObjectiveScore)
+                .filter(ObjectiveScore.job_id == job.id, ObjectiveScore.talk_plan_id == plan.id)
+                .all()
+            )
+            if stored:
+                groups.append(
+                    [
+                        {"objective_id": row.objective_id, "status": row.status, "score": row.score}
+                        for row in stored
+                    ]
+                )
+            continue
+        try:
+            store_results(db, job_id=job.id, plan_id=plan.id, results=body["results"])
+            wrote = True
+        except Exception:  # noqa: BLE001
+            logger.exception("could not store objective scores for job %s", job.id)
+            db.rollback()
+        groups.append(
+            [
+                {"objective_id": r["objective_id"], "status": r["status"], "score": r["score"]}
+                for r in body["results"]
+            ]
+        )
+        if linked_session.id == session.id:
+            current = body
+    if wrote:
+        try:
+            db.commit()
+        except Exception:  # noqa: BLE001
+            logger.exception("could not commit objective scores")
+            db.rollback()
+    objectives = list((current or {}).get("objectives") or plan_outputs.get("objectives") or [])
+    return current, groups, objectives
 
 
 @router.get("/{session_id}/coaching")

@@ -60,3 +60,24 @@ def progress_label(goal: dict[str, Any]) -> str:
     mark = " ✓" if goal.get("achieved_at") else ""
     latest_s = "—" if latest is None else str(latest)
     return f"{key} {goal.get('comparator')} {target}: {latest_s}{mark}"
+
+
+def format_value(value: Optional[float]) -> str:
+    """Compact number for the progress trail: 4.1, 3, 2.75."""
+    if value is None:
+        return "—"
+    rounded = round(float(value), 2)
+    if rounded == int(rounded):
+        return str(int(rounded))
+    return f"{rounded:.2f}".rstrip("0")
+
+
+def progress_trail(goal: dict[str, Any], history: list[dict[str, Any]], *, limit: int = 6) -> str:
+    """SPEC §8.8 goal progress, e.g. "fl_filler_sounds_per_min < 3: 4.1 → 3.6 → 2.8 ✓"."""
+    key = goal.get("metric_id") or goal.get("category_id") or "goal"
+    head = f"{key} {goal.get('comparator')} {format_value(goal.get('target'))}"
+    values = [format_value(point.get("value")) for point in history][-limit:]
+    mark = " ✓" if goal.get("achieved_at") else ""
+    if not values:
+        return f"{head}: —{mark}"
+    return f"{head}: " + " → ".join(values) + mark
