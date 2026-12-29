@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mockStagecoachApi, SESSION_ID } from "./helpers.ts";
 import { sessionCookie } from "./session-cookie.ts";
 
-const OUT = process.env.V4_SHOT_DIR || "/opt/cursor/artifacts/cybersphere-v4";
+const OUT = process.env.V4_SHOTS_DIR ?? "test-results/cybersphere-v4";
 
 test.describe("CYBERSPHERE v4 design screenshots", () => {
   test.skip(process.env.V4_SHOTS !== "1", "Set V4_SHOTS=1 to capture review screenshots");
