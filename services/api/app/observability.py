@@ -118,8 +118,17 @@ def render_metrics() -> tuple[bytes, str]:
     return generate_latest(REGISTRY), CONTENT_TYPE_LATEST
 
 
+def otel_export_configured() -> bool:
+    """True when traces can leave the process: collector endpoint, or direct Splunk ingest."""
+    if os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip():
+        return True
+    token = os.getenv("SPLUNK_ACCESS_TOKEN", "").strip()
+    realm = os.getenv("SPLUNK_REALM", "").strip()
+    return bool(token and realm)
+
+
 def init_api_otel() -> bool:
-    if not os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT"):
+    if not otel_export_configured():
         return False
     try:
         from splunk_otel import init_splunk_otel

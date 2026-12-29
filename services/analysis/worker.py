@@ -19,10 +19,22 @@ from celery.schedules import crontab
 from celery.signals import worker_process_init
 from sqlalchemy import create_engine, text
 
+from splunk_logs import init_splunk_logs, shutdown_splunk_logs
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+
+init_splunk_logs(component="worker")
+
+
+def otel_export_configured() -> bool:
+    if os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip():
+        return True
+    token = os.getenv("SPLUNK_ACCESS_TOKEN", "").strip()
+    realm = os.getenv("SPLUNK_REALM", "").strip()
+    return bool(token and realm)
 
 
 @worker_process_init.connect(weak=False)
@@ -31,7 +43,9 @@ def init_telemetry(*args, **kwargs):
     # initialize() is what opentelemetry-instrument runs: the Splunk distro and
     # configurator plus the installed instrumentors (Celery, SQLAlchemy, Redis,
     # requests). init_splunk_otel() alone loads no instrumentors, so no task spans.
-    if not os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT"):
+    shutdown_splunk_logs()
+    init_splunk_logs(component="worker")
+    if not otel_export_configured():
         return
     try:
         import splunk_otel  # noqa: F401

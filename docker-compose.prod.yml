@@ -62,6 +62,15 @@ services:
       OTEL_METRICS_EXPORTER: otlp
       OTEL_LOGS_EXPORTER: otlp
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=cybersphere,stagecoach.component=api
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      SPLUNK_ACCESS_TOKEN: ${SPLUNK_ACCESS_TOKEN:-}
+      SPLUNK_REALM: ${SPLUNK_REALM:-}
+      SPLUNK_HEC_URL: ${SPLUNK_HEC_URL:-}
+      SPLUNK_HEC_TOKEN: ${SPLUNK_HEC_TOKEN:-}
+      SPLUNK_HEC_INDEX: ${SPLUNK_HEC_INDEX:-}
+      SPLUNK_HEC_SOURCE: ${SPLUNK_HEC_SOURCE:-stagecoach}
+      SPLUNK_HEC_SOURCETYPE: ${SPLUNK_HEC_SOURCETYPE:-_json}
+      SPLUNK_HEC_HOST: ${SPLUNK_HEC_HOST:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -112,6 +121,15 @@ services:
       OTEL_METRICS_EXPORTER: otlp
       OTEL_LOGS_EXPORTER: otlp
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=cybersphere,stagecoach.component=worker
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      SPLUNK_ACCESS_TOKEN: ${SPLUNK_ACCESS_TOKEN:-}
+      SPLUNK_REALM: ${SPLUNK_REALM:-}
+      SPLUNK_HEC_URL: ${SPLUNK_HEC_URL:-}
+      SPLUNK_HEC_TOKEN: ${SPLUNK_HEC_TOKEN:-}
+      SPLUNK_HEC_INDEX: ${SPLUNK_HEC_INDEX:-}
+      SPLUNK_HEC_SOURCE: ${SPLUNK_HEC_SOURCE:-stagecoach}
+      SPLUNK_HEC_SOURCETYPE: ${SPLUNK_HEC_SOURCETYPE:-_json}
+      SPLUNK_HEC_HOST: ${SPLUNK_HEC_HOST:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -166,6 +184,15 @@ services:
       OTEL_SERVICE_NAME: stagecoach
       OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:4318
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=cybersphere,stagecoach.component=web
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      SPLUNK_ACCESS_TOKEN: ${SPLUNK_ACCESS_TOKEN:-}
+      SPLUNK_REALM: ${SPLUNK_REALM:-}
+      SPLUNK_HEC_URL: ${SPLUNK_HEC_URL:-}
+      SPLUNK_HEC_TOKEN: ${SPLUNK_HEC_TOKEN:-}
+      SPLUNK_HEC_INDEX: ${SPLUNK_HEC_INDEX:-}
+      SPLUNK_HEC_SOURCE: ${SPLUNK_HEC_SOURCE:-stagecoach}
+      SPLUNK_HEC_SOURCETYPE: ${SPLUNK_HEC_SOURCETYPE:-_json}
+      SPLUNK_HEC_HOST: ${SPLUNK_HEC_HOST:-}
     depends_on:
       api:
         condition: service_healthy
