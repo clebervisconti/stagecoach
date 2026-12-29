@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The web UI uses CYBERSPHERE v4 Signal Color (rev. 2026-12-29). Canonical `tokens.css` and `bundle.css` load byte-for-byte. Dark canvas and Light ink are Preto Neural `#1e1e1e`. AI (`--ion`) and horizon tokens use Verde Ascensão `#28d600` in Dark and `#167800` in Light. Status colours and `highlight-signal` stay on the v4 semantic tokens. Logos are the thin-line Voronoi marks. Sign-in sits on `bg` / `bg-app`, the horizon clears the card, and cards no longer use a left colour stripe. This change does not deploy.
+- The web UI uses CYBERSPHERE v4 Signal Color (rev. 2026-12-29). Canonical `tokens.css` and `bundle.css` load byte-for-byte. Dark canvas and Light ink are Preto Neural `#1e1e1e`. AI (`--ion`) and horizon tokens use Verde Ascensão `#28d600` in Dark and `#167800` in Light. Status colours and `highlight-signal` stay on the v4 semantic tokens. Logos are the thin-line Voronoi marks. Sign-in sits on `bg` / `bg-app`, the horizon clears the card, cards no longer use a left colour stripe, and the 390px sign-in card keeps equal side margins with no horizontal overflow. This change does not deploy.
 
 ### Added
 
