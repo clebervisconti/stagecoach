@@ -24,7 +24,7 @@ test("HEC URL rejects credentials and fills the event path", () => {
     hecEventUrl("https://splunk.example.test:8088"),
     "https://splunk.example.test:8088/services/collector/event",
   );
-  assert.equal(hecEventUrl("https://user:pass@splunk.example.test:8088"), null);
+  assert.equal(hecEventUrl("https://user:REDACTED@splunk.example.test:8088"), null);
 });
 
 test("structured events redact email and tokens", () => {

@@ -27,12 +27,12 @@ def _reset_hec():
 
 
 def test_redact_text_strips_email_token_and_url_password():
-    raw = "user@example.invalid Bearer abc.def token=supersecret https://user:hunter2@hec.test/x"
+    raw = "user@example.invalid Bearer abc.def token=supersecret https://user:REDACTED@hec.test/x"
     cleaned = redact_text(raw)
     assert "user@example.invalid" not in cleaned
     assert "abc.def" not in cleaned
     assert "supersecret" not in cleaned
-    assert "hunter2" not in cleaned
+    assert "user:REDACTED@" not in cleaned
     assert "redacted" in cleaned
 
 
@@ -43,7 +43,7 @@ def test_hec_event_url_normalizes_and_rejects_credentials():
     assert hec_event_url("https://splunk.example.test:8088/services/collector") == (
         "https://splunk.example.test:8088/services/collector/event"
     )
-    assert hec_event_url("https://user:pass@splunk.example.test:8088") is None
+    assert hec_event_url("https://user:REDACTED@splunk.example.test:8088") is None
     assert hec_event_url("https://splunk.example.test:8088?token=abc") is None
 
 
