@@ -84,6 +84,21 @@ The overlay gives the API, worker, and web the same `OTEL_*` settings as
 build argument `NEXT_PUBLIC_SPLUNK_RUM_TOKEN` comes from `SPLUNK_RUM_TOKEN`
 and is empty unless the operator exports it, so RUM stays off.
 
+Traces and metrics use the existing OpenTelemetry path. Service name is
+`stagecoach`. The host collector on LION remains the default export target
+and is still the usual place the Observability Cloud ingest token lives.
+A later deploy can also export straight to Splunk Observability Cloud by
+setting both `SPLUNK_ACCESS_TOKEN` and `SPLUNK_REALM`, or by setting
+`OTEL_EXPORTER_OTLP_ENDPOINT` plus `OTEL_EXPORTER_OTLP_HEADERS`. Leave
+those empty to keep the collector path.
+
+Structured application logs ship to Splunk Enterprise over HTTP Event
+Collector only when both `SPLUNK_HEC_URL` and `SPLUNK_HEC_TOKEN` are set.
+Optional names: `SPLUNK_HEC_INDEX`, `SPLUNK_HEC_SOURCE`,
+`SPLUNK_HEC_SOURCETYPE`, `SPLUNK_HEC_HOST`. Missing values leave shipping
+off and do not block startup. Names belong in the host env file or
+Keychain. Values never belong in git.
+
 The API overlay command is production uvicorn (no `--reload`), wrapped in
 `opentelemetry-instrument` so the FastAPI instrumentors load. The worker
 image is a multi-stage build: `g++` / `make` / `ninja` stay in the build
@@ -122,8 +137,12 @@ Create these items; do not put values in git:
 - `cyberlabs-PRIVATE_BETA_EMAIL` — only the Cloudflare Access allow policy, until Access is removed. The app does not read it.
 - Cloudflare: the existing lab token `cyberlabs-cloudflare-api` is used first; `cyberlabs-CF_API_TOKEN` is only a fallback
 - `cyberlabs-splunk-rum-token` (optional public browser RUM token; omitted means RUM stays off)
+- `SPLUNK_ACCESS_TOKEN` and `SPLUNK_REALM` (optional direct Observability Cloud ingest; omitted keeps the host collector path)
+- `OTEL_EXPORTER_OTLP_HEADERS` (optional OTLP headers when the collector is not used)
+- `SPLUNK_HEC_URL` and `SPLUNK_HEC_TOKEN` (optional Splunk Enterprise log shipping; both required or logs stay on stdout only)
+- `SPLUNK_HEC_INDEX`, `SPLUNK_HEC_SOURCE`, `SPLUNK_HEC_SOURCETYPE`, `SPLUNK_HEC_HOST` (optional HEC metadata)
 
-The web, API, and worker containers export OTLP to `http://host.docker.internal:4318` with `service.name=stagecoach`. The host collector on loopback `:4317`/`:4318` is the only place the Splunk ingest token lives.
+The web, API, and worker containers export OTLP to `http://host.docker.internal:4318` with `service.name=stagecoach`. The host collector on loopback `:4317`/`:4318` is the usual place the Splunk Observability Cloud ingest token lives. Direct ingest and HEC tokens, when used, stay in the host environment and are passed into the containers as the env var names above.
 
 Login Keychain does not unlock over SSH. First secret write and `launchctl`
 install happen in the logged-in GUI session.

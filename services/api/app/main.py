@@ -7,7 +7,14 @@ import redis
 from sqlalchemy import text
 
 from app.rate_limit import TokenBucketMiddleware
-from app.observability import MetricsMiddleware, error_tracking_status, init_api_otel, render_metrics
+from app.observability import (
+    MetricsMiddleware,
+    error_tracking_status,
+    init_api_otel,
+    otel_export_configured,
+    render_metrics,
+)
+from app.splunk_logs import hec_configured, init_splunk_logs
 from app.routers import (
     users,
     sessions,
@@ -30,6 +37,7 @@ from app.database import engine
 from app.apple_oidc import refuse_static_jwks_in_production
 
 init_api_otel()
+init_splunk_logs(component="api")
 refuse_static_jwks_in_production()
 
 app = FastAPI(
@@ -82,8 +90,9 @@ async def metrics():
 @app.get("/observability")
 async def observability():
     return {
-        "traces": bool(os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")),
+        "traces": otel_export_configured(),
         "metrics": "/metrics",
+        "logs": hec_configured(),
         "error_tracking": error_tracking_status(),
     }
 

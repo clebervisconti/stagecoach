@@ -71,6 +71,8 @@ List what is actually wired. Paid / unchosen vendors stay flagged.
 | Sign in with Apple | OIDC (D9, 2026-10-15) | Off until the Apple settings exist. The button is hidden until then. | Yes — Apple (private relay possible) |
 | Error tracking | Sentry or none | `STAGECOACH_ERROR_TRACKING=none`. **No Sentry SDK** | Yes — SaaS / self-hosted / none |
 | Splunk Real User Monitoring (browser) | Page-load telemetry | Wired in the web app. Off while the token is empty. Session replay is not loaded | Yes — token inject at deploy, only after an explicit go |
+| Splunk Observability Cloud | Server traces and metrics | OpenTelemetry, `service.name=stagecoach`. Host collector on LION, or direct ingest when the access token and realm are set | Yes — token stays on the host |
+| Splunk Enterprise | Structured application logs | HTTP Event Collector when `SPLUNK_HEC_URL` and `SPLUNK_HEC_TOKEN` are set. Emails and tokens are redacted | Yes — token stays on the host |
 | Antivirus / deck scan | Upload safety | Local sandbox | — |
 
 Never send raw video to third-party LLMs in MVP. Configure the LLM provider for zero data retention / no training where available.

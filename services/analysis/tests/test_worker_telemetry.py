@@ -39,5 +39,16 @@ def test_child_runs_auto_instrumentation_when_endpoint_set(monkeypatch):
 def test_child_skips_otel_without_endpoint(monkeypatch):
     calls = _stub_otel(monkeypatch)
     monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    monkeypatch.delenv("SPLUNK_ACCESS_TOKEN", raising=False)
+    monkeypatch.delenv("SPLUNK_REALM", raising=False)
     worker.init_telemetry()
     assert calls == []
+
+
+def test_child_runs_auto_instrumentation_with_direct_splunk_ingest(monkeypatch):
+    calls = _stub_otel(monkeypatch)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    monkeypatch.setenv("SPLUNK_ACCESS_TOKEN", "ci-o11y-token")
+    monkeypatch.setenv("SPLUNK_REALM", "us1")
+    worker.init_telemetry()
+    assert calls == ["initialize"]

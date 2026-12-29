@@ -188,6 +188,11 @@ def test_lion_otel_matches_prod_and_api_is_instrumented():
         prod_env = _otel_env(_service_env(prod[name]))
         assert lion_env == prod_env, name
         assert lion_env["OTEL_EXPORTER_OTLP_ENDPOINT"] == "http://host.docker.internal:4318"
+        service_env = _service_env(data["services"][name])
+        assert service_env.get("SPLUNK_HEC_URL", "") == ""
+        assert service_env.get("SPLUNK_HEC_TOKEN", "") == ""
+        assert service_env.get("SPLUNK_ACCESS_TOKEN", "") == ""
+        assert service_env.get("SPLUNK_REALM", "") == ""
     api_command = data["services"]["api"].get("command")
     api_command_s = " ".join(api_command) if isinstance(api_command, list) else str(api_command or "")
     assert "opentelemetry-instrument uvicorn" in api_command_s
@@ -204,10 +209,30 @@ def test_lion_otel_endpoint_reads_from_env():
         assert _service_env(data["services"][name])["OTEL_EXPORTER_OTLP_ENDPOINT"] == endpoint
 
 
+@pytest.mark.skipif(shutil.which("docker") is None, reason="docker not on PATH")
+def test_lion_splunk_env_reads_from_env():
+    data = _compose_config(
+        {
+            "SPLUNK_HEC_URL": "https://splunk.example.test:8088",
+            "SPLUNK_HEC_TOKEN": "ci-hec-token",
+            "SPLUNK_ACCESS_TOKEN": "ci-o11y-token",
+            "SPLUNK_REALM": "us1",
+        }
+    )
+    for name in ("api", "worker", "web"):
+        env = _service_env(data["services"][name])
+        assert env["SPLUNK_HEC_URL"] == "https://splunk.example.test:8088"
+        assert env["SPLUNK_HEC_TOKEN"] == "ci-hec-token"
+        assert env["SPLUNK_ACCESS_TOKEN"] == "ci-o11y-token"
+        assert env["SPLUNK_REALM"] == "us1"
+
+
 def test_base_compose_keeps_otel_off_for_local_dev_and_ci():
     text = BASE_COMPOSE.read_text(encoding="utf-8")
     assert "host.docker.internal" not in text
     assert "SPLUNK_RUM_TOKEN" not in text
+    assert "SPLUNK_HEC_TOKEN" not in text
+    assert "SPLUNK_ACCESS_TOKEN" not in text
 
 
 @pytest.mark.skipif(shutil.which("docker") is None, reason="docker not on PATH")
