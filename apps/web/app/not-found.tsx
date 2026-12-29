@@ -12,6 +12,10 @@ export default function RootNotFound() {
         <title>Page not found · Stage Coach</title>
         <meta name="robots" content="noindex, nofollow" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <link rel="preload" href="/fonts/D-DIN-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
       </head>
       <body>
         <main id="main" className="min-h-screen px-6 py-8 md:px-16 md:py-12">

@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico" },
+      { url: "/favicon-512.png", type: "image/png" },
       { url: "/brand/mark-compact-on-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
       { url: "/brand/mark-compact-on-light.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
     ],
@@ -38,7 +39,9 @@ export default async function RootLayout({
     <html lang={locale} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+        <link rel="preload" href="/fonts/D-DIN-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)" />
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
       </head>
       <body>

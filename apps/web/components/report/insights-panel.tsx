@@ -37,9 +37,9 @@ function InsightList({
     return item.title;
   };
   const toneClass = {
-    opp: "border-l-2 border-[color:var(--status-info)] bg-[color:var(--elevated)]",
-    str: "border-l-2 border-[color:var(--status-success)] bg-[color:var(--elevated)]",
-    weak: "border-l-2 border-[color:var(--status-warning)] bg-[color:var(--elevated)]",
+    opp: "border border-[color:var(--line)] bg-[color:var(--glass)]",
+    str: "border border-[color:var(--line)] bg-[color:var(--glass)]",
+    weak: "border border-[color:var(--line)] bg-[color:var(--glass)]",
   }[tone];
   if (!items.length) {
     return <p className="text-sm text-muted-foreground">{empty}</p>;

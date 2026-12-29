@@ -1,3 +1,6 @@
+@import "../public/tokens.css";
+@import "../public/bundle.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -47,89 +50,15 @@
 
 :root,
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --white: #ffffff;
-  --spectral: #f0f0fa;
-  --gray-25: #f7f7fc;
-  --gray-50: #ebebf4;
-  --gray-100: #dfdfe8;
-  --gray-200: #c6c7d0;
-  --gray-300: #a2a3ac;
-  --gray-400: #8a8b94;
-  --gray-500: #60616a;
-  --gray-600: #45464d;
-  --gray-700: #303136;
-  --gray-750: #252628;
-  --gray-800: #1f2024;
-  --gray-850: #18181c;
-  --gray-900: #111114;
-  --gray-950: #0a0a0c;
-  --black: #000000;
-  --canvas: var(--black);
-  --surface: var(--gray-850);
-  --elevated: var(--gray-750);
-  --bg: var(--canvas);
-  --bg-subtle: var(--surface);
-  --bg-muted: var(--gray-800);
-  --bg-emphasis: var(--gray-750);
-  --bg-raised: var(--elevated);
-  --bg-app: var(--canvas);
-  --shadow-surface: inset 0 1px 0 var(--glass-highlight);
-  --shadow-elevated: inset 0 1px 0 var(--glass-highlight), 0 18px 40px var(--scrim);
+  /* Stage Coach aliases. Canonical colour, type, space, and effect tokens live in /tokens.css. */
+  --canvas: var(--bg);
+  --surface: var(--bg-subtle);
+  --elevated: var(--bg-raised);
+  --shadow-surface: var(--shadow-glass);
+  --shadow-elevated: var(--shadow-glass);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23f0f0fa' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  --bg-inverse: var(--spectral);
-  --scrim: #00000080;
-  --scrim-strong: #000000cc;
-  --line-subtle: #f0f0fa14;
-  --line: #f0f0fa1f;
-  --line-strong: #f0f0fa42;
-  --glass: #ffffff09;
-  --glass-strong: #ffffff12;
-  --glass-highlight: #ffffff17;
-  --ion: #9db4ff;
-  --ion-subtle: #9db4ff1f;
-  --horizon-core: #c8d4ff8c;
-  --horizon-halo: #7896ff24;
-  --horizon-arc: #ebf0ffe6;
   --sc-control-edge: var(--gray-400);
-  --radius-xs: 4px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-pill: 9999px;
-  --blur-glass: 24px;
-  --blur-horizon: 6px;
-  --shadow-glass: inset 0 1px 0 #ffffff17;
-  --text: var(--spectral);
-  --text-strong: var(--white);
-  --text-secondary: var(--gray-300);
-  --text-tertiary: var(--gray-400);
-  --text-disabled: var(--gray-600);
-  --text-inverse: var(--black);
-  --text-on-media: var(--spectral);
-  --action-primary: var(--bg-inverse);
-  --action-primary-hover: var(--white);
-  --focus: var(--white);
-  --selection: #f0f0fa40;
-  --action-danger: #c2262e;
-  --status-critical: #ff6b6b;
-  --status-critical-subtle: #ff6b6b1f;
-  --status-warning: #f2b035;
-  --status-warning-subtle: #f2b0351f;
-  --status-success: #3dd6b8;
-  --status-success-subtle: #3dd6b81f;
-  --status-info: #7ab0ff;
-  --status-info-subtle: #7ab0ff1f;
-  --data-1: var(--white);
-  --data-2: var(--gray-300);
-  --data-3: var(--gray-500);
-  --data-4: var(--gray-700);
-  --data-grid: var(--line-subtle);
-  --shadow-overlay: 0 0 0 1px #f0f0fa1f, 0 24px 48px #000000b3;
-  --focus-ring: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
-  --font-display: "D-DIN", "DIN Alternate", Bahnschrift, "Arial Narrow", Arial, sans-serif;
-  --font-sans: Geist, "SF Pro Text", -apple-system, system-ui, "Segoe UI", Arial, sans-serif;
-  --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  --radius-sm: 8px;
+  --action-danger: var(--status-critical);
   --background: var(--bg);
   --foreground: var(--text);
   --card: var(--surface);
@@ -153,57 +82,14 @@
 }
 
 :root[data-theme="light"] {
-  color-scheme: light;
-  --canvas: var(--gray-25);
-  --surface: var(--white);
-  --elevated: var(--white);
-  --bg: var(--canvas);
-  --bg-subtle: var(--gray-50);
-  --bg-muted: var(--gray-50);
-  --bg-emphasis: var(--gray-100);
-  --bg-raised: var(--elevated);
-  --bg-app: var(--canvas);
-  --shadow-surface: inset 0 1px 0 var(--glass-highlight), 0 1px 2px var(--line-subtle);
-  --shadow-elevated: inset 0 1px 0 var(--glass-highlight), 0 12px 28px var(--line);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%230a0a0c' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  --bg-inverse: var(--black);
-  --line-subtle: #0a0a0c10;
-  --line: #0a0a0c17;
-  --line-strong: #0a0a0c38;
-  --glass: #0a0a0c06;
-  --glass-strong: #0a0a0c0d;
-  --glass-highlight: #ffffffe6;
-  --ion: #3651d6;
-  --ion-subtle: #3651d612;
-  --horizon-core: #8296eb4d;
-  --horizon-halo: #8296eb14;
-  --horizon-arc: #465ac88c;
+  --canvas: var(--bg);
+  --surface: var(--bg-subtle);
+  --elevated: var(--bg-raised);
+  --shadow-surface: var(--shadow-glass);
+  --shadow-elevated: var(--shadow-glass);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%231e1e1e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   --sc-control-edge: var(--gray-500);
-  --shadow-glass: inset 0 1px 0 #ffffffe6, 0 1px 2px #0a0a0c0a;
-  --text: var(--gray-950);
-  --text-strong: var(--black);
-  --text-secondary: var(--gray-600);
-  --text-tertiary: var(--gray-500);
-  --text-disabled: var(--gray-200);
-  --text-inverse: var(--spectral);
-  --action-primary: var(--bg-inverse);
-  --action-primary-hover: var(--gray-750);
-  --focus: var(--black);
-  --selection: #0a0a0c26;
-  --status-critical: #c2262e;
-  --status-critical-subtle: #c2262e14;
-  --status-warning: #8a5a00;
-  --status-warning-subtle: #8a5a0014;
-  --status-success: #00715f;
-  --status-success-subtle: #00715f14;
-  --status-info: #2459c7;
-  --status-info-subtle: #2459c714;
-  --data-1: var(--black);
-  --data-2: var(--gray-600);
-  --data-3: var(--gray-400);
-  --data-4: var(--gray-100);
-  --shadow-overlay: 0 0 0 1px #0a0a0c1a, 0 16px 40px #0a0a0c26;
-  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+  --action-danger: var(--status-critical);
 }
 
 @layer base {
@@ -380,9 +266,11 @@
 }
 
 .cs-stat {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 250;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
   color: var(--text-strong);
 }
 
@@ -393,6 +281,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  height: auto;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
   font-size: 13px;
@@ -469,11 +360,13 @@
 }
 
 .cs-switch {
+  display: inline-block;
   width: 44px;
   height: 24px;
   border-radius: 9999px;
   position: relative;
   flex: none;
+  gap: 0;
   border: 1px solid var(--line-strong);
   background: var(--bg-emphasis);
 }
@@ -643,7 +536,11 @@ button.cs-region:not(.cs-region--ignored) {
   color: var(--white);
 }
 .cs-field {
+  display: block;
+  flex-direction: unset;
+  gap: 0;
   width: 100%;
+  min-width: 0;
   min-height: 48px;
   padding: 0 20px;
   background: var(--surface);

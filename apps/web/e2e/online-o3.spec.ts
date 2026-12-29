@@ -170,7 +170,7 @@ test("analysis preference saves and reverts", async ({ page }) => {
   await expect(page.getByText("Saved")).toBeVisible();
   fail = true;
   await page.getByText("Always", { exact: true }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: /couldn't save/i })).toBeVisible();
   await expect(page.getByRole("radio", { name: /never/i })).toBeChecked();
 });
 
